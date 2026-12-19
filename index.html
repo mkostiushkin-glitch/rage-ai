@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d0f12">
+  <title>Rage — ИИ-помощник программиста</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0d0f12;--panel:#14171c;--panel2:#191d23;--line:#262b33;--text:#f2f4f7;--muted:#89919d;--lime:#c3f36b;--purple:#aa8cff;--red:#ff6b78}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+    button,textarea{font:inherit}button{color:inherit}.shell{min-height:100vh;display:grid;grid-template-columns:260px 1fr}
+    aside{padding:22px 16px;background:#101216;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:26px}
+    .brand{display:flex;align-items:center;gap:11px;padding:0 8px}.mark{width:34px;height:34px;border-radius:11px;background:var(--lime);color:#13170d;display:grid;place-items:center;font-size:20px;font-weight:900;box-shadow:0 0 28px #c3f36326}.brand-name{font-size:19px;font-weight:800;letter-spacing:.04em}.brand-sub{font-size:11px;color:var(--muted);margin-top:-2px}
+    .new-chat{width:100%;border:1px solid #343a43;background:#191d23;border-radius:10px;padding:11px 13px;text-align:left;display:flex;gap:10px;align-items:center;cursor:pointer;transition:.2s}.new-chat:hover{border-color:#5d6875;background:#20252c}.plus{color:var(--lime);font-size:20px;line-height:1}
+    .nav-label{font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:#727a86;padding:0 10px;margin-bottom:6px}.side-link{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:8px;color:#b3bac4;font-size:13px}.side-link.active{background:#1b2026;color:var(--text)}.side-link .icon{width:17px;text-align:center;color:#9ca5b1}.history{display:grid;gap:2px}.history .side-link{font-size:12px}.side-bottom{margin-top:auto}.status{border:1px solid #2a3038;border-radius:10px;padding:12px;background:#14171c;color:var(--muted);font-size:11px}.status-row{display:flex;align-items:center;gap:7px;margin-bottom:5px;color:#c3c9d0;font-size:12px}.dot{width:7px;height:7px;border-radius:50%;background:#f2b84b;box-shadow:0 0 9px #f2b84b70}
+    main{min-width:0;display:flex;flex-direction:column;min-height:100vh}.topbar{height:64px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px}.model{display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px}.model-dot{width:8px;height:8px;border-radius:50%;background:var(--lime)}.top-right{display:flex;align-items:center;gap:17px;color:var(--muted);font-size:12px}.prototype{padding:5px 9px;border:1px solid #423b57;border-radius:20px;color:#c8b7ff;background:#211d2b;font-size:10px;letter-spacing:.04em}
+    .content{width:min(820px,calc(100% - 44px));margin:0 auto;flex:1;display:flex;flex-direction:column;justify-content:center;padding:52px 0 76px}.hero{text-align:center;margin:0 auto 32px}.eyebrow{display:inline-flex;align-items:center;gap:7px;border:1px solid #2e343d;background:#15191e;border-radius:30px;padding:6px 11px;color:#aab2bd;font-size:11px;margin-bottom:20px}.eyebrow b{color:var(--lime);font-weight:600}.hero h1{font-size:clamp(30px,5vw,47px);line-height:1.12;letter-spacing:-.045em;margin:0 0 13px;font-weight:750}.hero h1 span{color:var(--lime)}.hero p{color:#929ba7;margin:0;font-size:14px}.composer{border:1px solid #343a43;background:var(--panel);border-radius:16px;padding:14px;box-shadow:0 20px 75px #0005;transition:border-color .2s}.composer:focus-within{border-color:#7a68ad}.composer textarea{width:100%;resize:vertical;min-height:94px;max-height:240px;border:0;outline:0;background:transparent;color:var(--text);padding:4px 5px;font-size:14px;line-height:1.6}.composer textarea::placeholder{color:#69727d}.composer-bottom{display:flex;justify-content:space-between;align-items:center;padding:8px 3px 0}.tools{display:flex;gap:8px;align-items:center}.tool{border:1px solid #30363e;background:#1a1e24;padding:6px 9px;border-radius:7px;color:#afb7c1;font-size:11px;cursor:pointer}.tool:hover{color:var(--text);border-color:#59626d}.send{border:0;background:var(--lime);color:#15190f;border-radius:8px;padding:8px 13px;font-size:12px;font-weight:750;cursor:pointer;display:flex;align-items:center;gap:8px}.send:hover{background:#d0ff82}.send:disabled{opacity:.55;cursor:default}.send-icon{font-size:16px;line-height:12px}.notice{display:none;border:1px solid #4a3e29;background:#211e18;color:#d5c49e;border-radius:9px;padding:11px 13px;font-size:12px;margin:0 0 12px}.notice.show{display:block}.notice strong{color:#f2dfb2}.suggestions{margin-top:24px}.suggestions-label{text-align:center;color:#737c87;font-size:11px;margin-bottom:11px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.card{border:1px solid #292e36;background:#13161b;border-radius:11px;padding:13px;text-align:left;cursor:pointer;transition:.2s}.card:hover{background:#191d23;border-color:#454d57;transform:translateY(-1px)}.card-icon{color:var(--purple);font-size:15px;margin-bottom:8px}.card strong{display:block;font-size:12px;font-weight:600;margin-bottom:3px}.card span{font-size:11px;color:#858e99;line-height:1.4;display:block}.conversation{display:none;flex-direction:column;gap:18px;margin-bottom:20px}.message{padding:14px 16px;border-radius:12px;max-width:90%;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}.message.user{align-self:flex-end;background:#222730;border:1px solid #333a44}.message.system{align-self:flex-start;border:1px solid #403b2f;background:#1d1b17;color:#d5c8a9}.message.system b{color:#f0dfb5}.foot{text-align:center;color:#616a75;font-size:10px;margin-top:20px}.mobile-menu{display:none}
+    @media(max-width:760px){.shell{grid-template-columns:1fr}aside{display:none}.topbar{height:58px;padding:0 16px}.mobile-menu{display:inline-grid;place-items:center;width:30px;height:30px;border:1px solid var(--line);border-radius:8px;color:#adb5bf}.top-right{gap:8px}.content{width:min(100% - 28px,620px);padding:48px 0 36px}.cards{grid-template-columns:1fr}.card{display:flex;align-items:center;gap:12px;padding:11px}.card-icon{margin:0;width:18px}.card span{display:none}.hero{margin-bottom:25px}.hero p{font-size:13px}.tool.optional{display:none}}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <div class="brand"><div class="mark">R</div><div><div class="brand-name">RAGE</div><div class="brand-sub">coding assistant</div></div></div>
+      <button class="new-chat" id="newChat"><span class="plus">＋</span> Новый чат</button>
+      <div><div class="nav-label">Рабочее место</div><div class="side-link active"><span class="icon">⌘</span> Помощник по коду</div><div class="side-link"><span class="icon">⌗</span> Мои проекты</div></div>
+      <div><div class="nav-label">Недавние чаты</div><div class="history"><div class="side-link"><span class="icon">◌</span> Разобраться с ошибкой</div><div class="side-link"><span class="icon">◌</span> Идея для приложения</div></div></div>
+      <div class="side-bottom"><div class="status"><div class="status-row"><span class="dot" id="modelDot"></span><span id="modelState">Бесплатная модель</span></div>Модель работает в браузере. При первом запуске скачивается около 600 МБ.</div></div>
+    </aside>
+    <main>
+      <header class="topbar"><div style="display:flex;align-items:center;gap:11px"><span class="mobile-menu">☰</span><div class="model"><span class="model-dot"></span> Rage Code</div><span style="color:#59616c">/</span><span style="color:#858e99;font-size:12px">Новый разговор</span></div><div class="top-right"><span class="prototype">ЛОКАЛЬНАЯ МОДЕЛЬ</span><span>RU</span></div></header>
+      <section class="content">
+        <div class="hero" id="hero"><div class="eyebrow"><b>✳</b> Твой напарник в коде</div><h1>Привет, я <span>Rage.</span><br>Что будем собирать?</h1><p>Разберём ошибку, объясним незнакомый код или начнём проект с нуля.</p></div>
+        <div class="conversation" id="conversation" aria-live="polite"></div>
+        <div class="notice show" id="notice" role="status">Бесплатная модель работает на этом устройстве. При первом запросе браузер загрузит файлы модели; текст чата не отправляется в ИИ-сервис.</div>
+        <form class="composer" id="chatForm"><textarea id="prompt" aria-label="Сообщение Rage" placeholder="Опиши задачу или вставь фрагмент кода…"></textarea><div class="composer-bottom"><div class="tools"><button class="tool" type="button" id="codeBtn">&lt;/&gt; Код</button><button class="tool optional" type="button" id="clearBtn">Очистить</button></div><button class="send" id="sendBtn" type="submit">Отправить <span class="send-icon">↑</span></button></div></form>
+        <div class="suggestions" id="suggestions"><div class="suggestions-label">С чего начнём?</div><div class="cards"><button class="card" data-prompt="Объясни этот код простыми словами:\n\n"><div class="card-icon">⌘</div><div><strong>Объяснить код</strong><span>Пойми, что делает незнакомый фрагмент</span></div></button><button class="card" data-prompt="Помоги найти ошибку. Вот код и сообщение об ошибке:\n\n"><div class="card-icon">⌁</div><div><strong>Найти ошибку</strong><span>Разберёмся, почему код не работает</span></div></button><button class="card" data-prompt="Помоги написать функцию, которая "><div class="card-icon">✳</div><div><strong>Написать функцию</strong><span>Опиши задачу — начнём с решения</span></div></button><button class="card" data-prompt="Помоги создать чит-код или мод для одиночной игры. Игра и движок: "><div class="card-icon">🎮</div><div><strong>Чит-код или мод</strong><span>Для одиночной игры или своего проекта</span></div></button></div></div>
+        <div class="foot">Модель: Qwen3 0.6B · Бесплатно, без API-лимита · Проверяй код перед запуском.</div>
+      </section>
+    </main>
+  </div>
+  <script type="module">
+    import { pipeline } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
+
+    const modelId = 'onnx-community/Qwen3-0.6B-ONNX';
+    const form = document.querySelector('#chatForm');
+    const promptBox = document.querySelector('#prompt');
+    const conversation = document.querySelector('#conversation');
+    const hero = document.querySelector('#hero');
+    const suggestions = document.querySelector('#suggestions');
+    const notice = document.querySelector('#notice');
+    const sendButton = document.querySelector('#sendBtn');
+    const modelState = document.querySelector('#modelState');
+    const modelDot = document.querySelector('#modelDot');
+    let generatorPromise;
+    let messages = [{
+      role: 'system',
+      content: 'Ты Rage — русскоязычный помощник по программированию. Отвечай точно на просьбу и не подменяй её другой задачей. Если человек просит создать EXE, не выдавай случайный код: спроси, что программа должна делать и подтверди, что цель — Windows. Объясни, что чат может написать проект и команды сборки, но сам браузер не соберёт и не прикрепит готовый EXE. Пиши понятные рабочие примеры и уточняй недостающие детали. Помогай с игровыми механиками, модами и чит-кодами для одиночных игр и проектов пользователя.'
+    }];
+
+    function showConversation() {
+      hero.style.display = 'none';
+      suggestions.style.display = 'none';
+      conversation.style.display = 'flex';
+    }
+
+    function addMessage(role, text) {
+      const message = document.createElement('div');
+      message.className = `message ${role}`;
+      message.textContent = text;
+      conversation.append(message);
+      message.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      return message;
+    }
+
+    function setStatus(text, isError = false) {
+      notice.textContent = text;
+      notice.classList.add('show');
+      modelState.textContent = isError ? 'Нужна проверка' : text;
+      modelDot.style.background = isError ? 'var(--red)' : 'var(--lime)';
+    }
+
+    async function getGenerator() {
+      if (!generatorPromise) {
+        setStatus('Первый запуск: загружаю Qwen3 0.6B. Нужно скачать около 600 МБ; оставь страницу открытой.');
+        generatorPromise = pipeline('text-generation', modelId, {
+          dtype: 'q4f16',
+          device: navigator.gpu ? 'webgpu' : 'wasm',
+          progress_callback: info => {
+            if (info.status === 'progress') {
+              const file = (info.file || 'файл модели').split('/').pop();
+              const percent = Number.isFinite(info.progress) ? `: ${Math.round(info.progress)}%` : '';
+              setStatus(`Загружаю ${file}${percent}. Не закрывай страницу.`);
+            } else if (info.status === 'initiate') {
+              const file = (info.file || 'файлы модели').split('/').pop();
+              setStatus(`Подключаюсь и загружаю ${file}…`);
+            }
+          }
+        });
+      }
+      try {
+        return await generatorPromise;
+      } catch (error) {
+        generatorPromise = undefined;
+        throw error;
+      }
+    }
+
+    function resetChat() {
+      conversation.replaceChildren();
+      conversation.style.display = 'none';
+      hero.style.display = 'block';
+      suggestions.style.display = 'block';
+      messages = [messages[0]];
+      promptBox.value = '';
+      promptBox.focus();
+    }
+
+    document.querySelectorAll('.card').forEach(card => card.addEventListener('click', () => {
+      promptBox.value = card.dataset.prompt.replaceAll('\\n', '\n');
+      promptBox.focus();
+    }));
+    document.querySelector('#newChat').addEventListener('click', resetChat);
+    document.querySelector('#clearBtn').addEventListener('click', () => {
+      promptBox.value = '';
+      promptBox.focus();
+    });
+    document.querySelector('#codeBtn').addEventListener('click', () => {
+      promptBox.value += '```\n\n```';
+      promptBox.focus();
+    });
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      const text = promptBox.value.trim();
+      if (!text || sendButton.disabled) return;
+
+      showConversation();
+      addMessage('user', text);
+      promptBox.value = '';
+      sendButton.disabled = true;
+      sendButton.innerHTML = 'Думаю… <span class="send-icon">⋯</span>';
+
+      try {
+        setStatus('Модель отвечает на этом устройстве…');
+        const generator = await getGenerator();
+        messages.push({ role: 'user', content: text });
+        const context = [messages[0], ...messages.slice(1).slice(-8)];
+        const result = await generator(context, {
+          max_new_tokens: 384,
+          do_sample: false
+        });
+        const answer = result[0].generated_text.at(-1).content.trim();
+        messages.push({ role: 'assistant', content: answer });
+        addMessage('system', answer || 'Не получилось получить ответ. Попробуй переформулировать запрос.');
+        setStatus('Rage готов. Модель работает локально в браузере.');
+      } catch (error) {
+        const details = String(error?.message || error || 'неизвестная ошибка').slice(0, 220);
+        addMessage('system', `Не удалось загрузить Qwen3 0.6B: ${details}\nОбнови страницу и попробуй ещё раз. Если ошибка повторится, пришли этот текст.`);
+        setStatus('Модель не загрузилась. Обнови страницу и попробуй ещё раз.', true);
+        console.error(error);
+      } finally {
+        sendButton.disabled = false;
+        sendButton.innerHTML = 'Отправить <span class="send-icon">↑</span>';
+        promptBox.focus();
+      }
+    });
+  </script>
+</body>
+</html>
