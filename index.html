@@ -432,8 +432,12 @@
       return accessRole === 'admin' || accessRole === 'kp';
     }
 
-    function canEditProject() {
+    function canProgram() {
       return accessRole === 'admin' || accessRole === 'kp';
+    }
+
+    function canEditProject() {
+      return canProgram();
     }
 
     function roleTitle(role = accessRole) {
@@ -458,12 +462,18 @@
       modelSelect.disabled = !allowed;
       experienceModeSelect.disabled = !allowed;
       profileGroup.textContent = roleTitle();
-      profileStatus.textContent = accessRole === 'guest' ? 'Можно пользоваться без входа' : `Подтверждён: ${roleTitle()}`;
-      document.querySelectorAll('#chooseProjectFolder,#chooseProjectFiles').forEach(button => { button.disabled = false; });
+      profileStatus.textContent = accessRole === 'guest' ? 'Обычный чат без входа; программирование — после входа' : `Подтверждён: ${roleTitle()}`;
+      document.querySelector('#openProject').disabled = !canProgram();
+      document.querySelectorAll('#chooseProjectFolder,#chooseProjectFiles').forEach(button => { button.disabled = !canProgram(); });
       document.querySelector('#newProjectFile').disabled = !canEditProject();
       document.querySelector('#addModelButton').disabled = !canManageModels();
       document.querySelector('#renameProjectButton').disabled = !canManageModels();
       document.querySelector('#deleteProjectButton').disabled = accessRole !== 'admin' && accessRole !== 'kp';
+      document.querySelector('#codeBtn').disabled = !canProgram();
+      document.querySelectorAll('.card').forEach(card => {
+        card.disabled = !canProgram();
+        card.title = canProgram() ? '' : 'Программирование доступно только администратору или КП.';
+      });
       if (accessRole === 'admin') document.querySelector('#adminTools').hidden = false;
     }
 
@@ -919,6 +929,28 @@
     function cleanAnswer(text, userText) {
       const cleaned = enforceReplyLanguage(hideThinking(text), userText);
       return isDegenerateAnswer(cleaned) || isNonAnswer(cleaned) ? '' : cleaned;
+    }
+
+    function isProgrammingRequest(text, files = []) {
+      const fileNames = files.map(item => item?.file?.name || item?.name || '').join(' ');
+      const value = `${text || ''} ${fileNames}`.toLowerCase();
+      if (/```|<\/?(?:html|script|style)\b|\b(?:javascript|typescript|python|java|rust|golang|sql|powershell|bash|c\+\+|c#|\.net)\b/i.test(value)) return true;
+      if (/\.(?:js|ts|jsx|tsx|py|html|css|json|xml|sql|java|cs|cpp|c|h|rs|go|sh|bat|ps1)\b/i.test(value)) return true;
+      return /(код|программ|програмув|функци|скрипт|сайт|приложен|ошибк|баг|отлад|дебаг|компил|собер|проект|исходник|класс|клас|мод|чит-код|code|program|function|script|website|app|application|bug|debug|compile|build|project|source|class|mod)/i.test(value);
+    }
+
+    function programmingAccessMessage() {
+      const language = localStorage.getItem('rage-language') || 'ru';
+      if (language === 'en') return 'Programming in Rage is available only after administrator or project-team (KP) verification. Open My profile and sign in.';
+      if (language === 'uk') return 'Програмування в Rage доступне лише після підтвердження адміністратора або учасника КП. Відкрий «Мій профіль» і увійди.';
+      return 'Программирование в Rage доступно только после подтверждения администратора или КП. Открой «Мой профиль» и войди.';
+    }
+
+    function guestProgrammingPolicy() {
+      const language = localStorage.getItem('rage-language') || 'ru';
+      if (language === 'en') return 'ACCESS RULE: the user is not verified as administrator or KP. Do not write, debug, explain, modify, or generate programming code, scripts, websites, apps, mods, or project files. Refuse briefly and tell the user to verify in My profile.';
+      if (language === 'uk') return 'ПРАВИЛО ДОСТУПУ: користувач не підтверджений як адміністратор або КП. Не пиши, не виправляй і не пояснюй програмний код, скрипти, сайти, застосунки, моди чи файли проєкту. Коротко відмов і попроси підтвердити доступ у «Моєму профілі».';
+      return 'ПРАВИЛО ДОСТУПА: пользователь не подтверждён как администратор или КП. Не пиши, не исправляй и не объясняй программный код, скрипты, сайты, приложения, моды или файлы проекта. Коротко откажи и попроси подтвердить доступ в «Моем профиле».';
     }
 
     function enforceReplyLanguage(text, userText) {
@@ -1613,10 +1645,23 @@
       if ((!text && !selectedFiles.length) || sendButton.disabled) return;
       const files = [...selectedFiles];
       const visibleUserText = text || 'Посмотри прикреплённые файлы.';
+      const programmingRequest = isProgrammingRequest(text, files);
 
       showConversation();
       addMessage('user', visibleUserText, files);
       activeChatItems.push({ role: 'user', text: visibleUserText, files: files.map(item => item.file.name) });
+      if (!canProgram() && programmingRequest) {
+        const refusal = programmingAccessMessage();
+        addMessage('system', refusal);
+        activeChatItems.push({ role: 'assistant', text: refusal, files: [] });
+        saveCurrentChat();
+        promptBox.value = '';
+        selectedFiles = [];
+        renderAttachments();
+        setStatus(refusal, true);
+        promptBox.focus();
+        return;
+      }
       saveCurrentChat();
       promptBox.value = '';
       selectedFiles = [];
@@ -1633,6 +1678,7 @@
         const generator = await getGenerator();
         messages.push({ role: 'user', content: userContent });
         const context = [messages[0], ...messages.slice(1).slice(-8)];
+        if (!canProgram()) context.splice(1, 0, { role: 'system', content: guestProgrammingPolicy() });
         draftMessage = document.createElement('div');
         draftMessage.className = 'message thinking';
         draftMessage.textContent = 'Модель пишет ответ…';
