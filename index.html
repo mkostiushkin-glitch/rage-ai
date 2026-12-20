@@ -15,34 +15,39 @@
     *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
     button,textarea{font:inherit}button{color:inherit}.shell{min-height:100vh;display:grid;grid-template-columns:260px 1fr}
     aside{padding:22px 16px;background:#101216;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:26px}
-    .brand{display:flex;align-items:center;gap:11px;padding:0 8px}.mark{width:34px;height:34px;border-radius:11px;background:var(--lime);color:#13170d;display:grid;place-items:center;font-size:20px;font-weight:900;box-shadow:0 0 28px #c3f36326}.brand-name{font-size:19px;font-weight:800;letter-spacing:.04em}.brand-sub{font-size:11px;color:var(--muted);margin-top:-2px}
+    .brand{display:flex;align-items:center;gap:11px;padding:0 8px}.mark{width:34px;height:34px;border-radius:11px;background:var(--lime);color:#13170d;display:grid;place-items:center;font-size:20px;font-weight:900;box-shadow:0 0 28px #c3f36326}.brand-name{font-size:19px;font-weight:800;letter-spacing:.04em}.brand-sub{display:none}
     .new-chat{width:100%;border:1px solid #343a43;background:#191d23;border-radius:10px;padding:11px 13px;text-align:left;display:flex;gap:10px;align-items:center;cursor:pointer;transition:.2s}.new-chat:hover{border-color:#5d6875;background:#20252c}.plus{color:var(--lime);font-size:20px;line-height:1}
     .nav-label{font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:#727a86;padding:0 10px;margin-bottom:6px}.side-link{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:8px;color:#b3bac4;font-size:13px}.side-link.active{background:#1b2026;color:var(--text)}.side-link .icon{width:17px;text-align:center;color:#9ca5b1}.history{display:grid;gap:2px}.history .side-link{font-size:12px}.side-bottom{margin-top:auto}.status{border:1px solid #2a3038;border-radius:10px;padding:12px;background:#14171c;color:var(--muted);font-size:11px}.status-row{display:flex;align-items:center;gap:7px;margin-bottom:5px;color:#c3c9d0;font-size:12px}.dot{width:7px;height:7px;border-radius:50%;background:#f2b84b;box-shadow:0 0 9px #f2b84b70}
-    main{min-width:0;display:flex;flex-direction:column;min-height:100vh}.topbar{height:64px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px}.model{display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px}.model-dot{width:8px;height:8px;border-radius:50%;background:var(--lime)}.top-right{display:flex;align-items:center;gap:17px;color:var(--muted);font-size:12px}.prototype{padding:5px 9px;border:1px solid #423b57;border-radius:20px;color:#c8b7ff;background:#211d2b;font-size:10px;letter-spacing:.04em}
+    main{min-width:0;display:flex;flex-direction:column;min-height:100vh}.topbar{height:64px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px}.model{display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px}.model-dot{width:8px;height:8px;border-radius:50%;background:var(--lime)}.top-right{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:12px}.prototype{padding:6px 10px;border:1px solid #6f5724;border-radius:20px;color:#ffd66e;background:#2b2415;font-size:11px;font-weight:750;letter-spacing:.04em}
     .install-app{border:1px solid #3d4650;background:#181c22;border-radius:8px;padding:6px 9px;color:#d1d7df;font-size:11px;cursor:pointer}.install-app:hover{border-color:#687481;color:#fff}.model-select,.mode-select{max-width:220px;border:1px solid #3d4650;background:#181c22;border-radius:8px;padding:6px 8px;color:#d1d7df;font:inherit;font-size:11px;cursor:pointer}.mode-select{max-width:115px}.cloud-models{border:1px solid #423b57;background:#211d2b;border-radius:8px;padding:6px 9px;color:#c8b7ff;font-size:11px;cursor:pointer}.cloud-models:hover{border-color:#776998}.model-dialog{width:min(540px,calc(100% - 24px));border:1px solid #3b414a;border-radius:16px;background:#14171c;color:var(--text);padding:22px;box-shadow:0 24px 90px #000a}.model-dialog::backdrop{background:#0009;backdrop-filter:blur(3px)}.model-dialog h2{margin:0 0 8px;font-size:20px}.model-dialog p{color:#aab2bd;font-size:13px;line-height:1.55}.model-dialog ul{padding-left:20px;color:#c7cdd5;font-size:12px;line-height:1.65}.cloud-plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}.cloud-plan{border:1px solid #353b45;border-radius:10px;padding:12px;background:#191d23}.cloud-plan strong{display:block;font-size:12px;margin-bottom:5px}.cloud-plan span{display:block;min-height:38px;color:#aab2bd;font-size:11px;line-height:1.45}.cloud-plan em{display:inline-block;margin-top:9px;color:#f1d69d;font-size:10px;font-style:normal}.model-dialog .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.model-dialog .tool{font-size:12px}.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.content{width:min(820px,calc(100% - 44px));margin:0 auto;flex:1;display:flex;flex-direction:column;justify-content:center;padding:52px 0 76px}.hero{text-align:center;margin:0 auto 32px}.eyebrow{display:inline-flex;align-items:center;gap:7px;border:1px solid #2e343d;background:#15191e;border-radius:30px;padding:6px 11px;color:#aab2bd;font-size:11px;margin-bottom:20px}.eyebrow b{color:var(--lime);font-weight:600}.hero h1{font-size:clamp(30px,5vw,47px);line-height:1.12;letter-spacing:-.045em;margin:0 0 13px;font-weight:750}.hero h1 span{color:var(--lime)}.hero p{color:#929ba7;margin:0;font-size:14px}.composer{border:1px solid #343a43;background:var(--panel);border-radius:16px;padding:14px;box-shadow:0 20px 75px #0005;transition:border-color .2s}.composer:focus-within{border-color:#7a68ad}.composer textarea{width:100%;resize:vertical;min-height:94px;max-height:240px;border:0;outline:0;background:transparent;color:var(--text);padding:4px 5px;font-size:14px;line-height:1.6}.composer textarea::placeholder{color:#69727d}.composer-bottom{display:flex;justify-content:space-between;align-items:center;padding:8px 3px 0}.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.tool{border:1px solid #30363e;background:#1a1e24;padding:6px 9px;border-radius:7px;color:#afb7c1;font-size:11px;cursor:pointer}.tool:hover{color:var(--text);border-color:#59626d}.send{border:0;background:var(--lime);color:#15190f;border-radius:8px;padding:8px 13px;font-size:12px;font-weight:750;cursor:pointer;display:flex;align-items:center;gap:8px}.send:hover{background:#d0ff82}.send:disabled{opacity:.55;cursor:default}.send-icon{font-size:16px;line-height:12px}.notice{display:none;border:1px solid #4a3e29;background:#211e18;color:#d5c49e;border-radius:9px;padding:11px 13px;font-size:12px;margin:0 0 12px}.notice.show{display:block}.notice strong{color:#f2dfb2}.attach-note{margin:8px 4px 0;color:#77818d;font-size:10px;text-align:center}.file-input{display:none}.attachments{display:none;flex-wrap:wrap;gap:8px;padding:5px 3px 8px}.attachments.show{display:flex}.attachment{display:flex;align-items:center;gap:8px;max-width:100%;border:1px solid #30363e;border-radius:8px;background:#1a1e24;padding:5px 8px;color:#c1c7cf;font-size:11px}.attachment img{width:34px;height:34px;object-fit:cover;border-radius:5px}.attachment-name{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.attachment-remove{border:0;background:transparent;color:#aeb6c0;cursor:pointer;font-size:15px;padding:0 2px}.message-files{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.message-files img{max-width:180px;max-height:140px;object-fit:contain;border-radius:7px;border:1px solid #414751}.message-file-name{color:#bdc4cd;font-size:11px;margin-top:3px}.suggestions{margin-top:24px}.suggestions-label{text-align:center;color:#737c87;font-size:11px;margin-bottom:11px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.card{border:1px solid #292e36;background:#13161b;border-radius:11px;padding:13px;text-align:left;cursor:pointer;transition:.2s}.card:hover{background:#191d23;border-color:#454d57;transform:translateY(-1px)}.card-icon{color:var(--purple);font-size:15px;margin-bottom:8px}.card strong{display:block;font-size:12px;font-weight:600;margin-bottom:3px}.card span{font-size:11px;color:#858e99;line-height:1.4;display:block}.conversation{display:none;flex-direction:column;gap:18px;margin-bottom:20px}.message{padding:14px 16px;border-radius:12px;max-width:90%;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}.message.user{align-self:flex-end;background:#222730;border:1px solid #333a44}.message.system{align-self:flex-start;border:1px solid #403b2f;background:#1d1b17;color:#d5c8a9}.message.system b{color:#f0dfb5}.foot{text-align:center;color:#616a75;font-size:10px;margin-top:20px}.mobile-menu{display:none}
     main{position:relative}.side-link-button{width:100%;border:0;background:transparent;text-align:left;font:inherit;cursor:pointer}.side-link-button:hover{background:#1b2026;color:var(--text)}.google-signin{width:100%;border:1px solid #343a43;background:#181c22;border-radius:9px;padding:9px 11px;color:#d1d7df;text-align:left;font-size:12px;cursor:pointer}.google-signin:hover{border-color:#59626d}.project-pane{display:none;position:absolute;z-index:4;top:64px;right:0;bottom:0;width:42%;min-width:330px;background:#101216;border-left:1px solid var(--line);padding:15px;flex-direction:column;gap:10px}.project-pane.open{display:flex}.project-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.project-head strong{font-size:14px}.project-head p{margin:3px 0 0;color:var(--muted);font-size:11px;overflow-wrap:anywhere}.project-tools,.editor-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.project-tree{display:flex;flex-wrap:wrap;gap:6px;max-height:145px;min-height:42px;overflow:auto;border:1px solid #242a32;border-radius:9px;padding:8px;background:#0d0f12}.project-file{border:1px solid #343a43;background:#191d23;border-radius:7px;padding:5px 8px;color:#c8d0d8;font-size:11px;cursor:pointer}.project-file:hover,.project-file.active{border-color:var(--purple);color:#fff}.project-empty{align-self:center;margin:auto;color:#7e8792;font-size:12px;text-align:center}.editor-head{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#c2c9d2;font-size:11px}.project-editor{width:100%;min-height:0;flex:1;resize:none;border:1px solid #343a43;border-radius:10px;background:#0b0d10;color:#d6dde6;padding:12px;font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}.project-editor:disabled{opacity:.65}.project-hint{color:#79838f;font-size:10px;line-height:1.4}.message pre{overflow:auto;max-width:100%;padding:12px;border:1px solid #343a43;border-radius:8px;background:#0c0e11;color:#e1e7ee;font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}.message-code-actions{display:flex;gap:6px;margin-top:7px}.google-dialog-note{font-size:12px!important}.file-input,.project-folder-input{display:none}
     @media(max-width:760px){.shell{grid-template-columns:1fr}aside{display:none}.topbar{height:58px;padding:0 10px}.topbar>div:first-child{gap:6px!important}.topbar .model{font-size:0}.topbar .model-dot{width:8px;height:8px}.mobile-menu{display:inline-grid;place-items:center;width:30px;height:30px;border:1px solid var(--line);border-radius:8px;color:#adb5bf}.conversation-title,.top-right .prototype,.top-right>span:last-child{display:none}.top-right{gap:5px}.top-right .install-app{display:none}.model-select{max-width:116px;padding:6px 4px;font-size:10px}.mode-select{max-width:82px;padding:6px 4px;font-size:10px}.cloud-models{padding:6px 7px;font-size:10px}.content{width:min(100% - 28px,620px);padding:48px 0 36px}.cards{grid-template-columns:1fr}.card{display:flex;align-items:center;gap:12px;padding:11px}.card-icon{margin:0;width:18px}.card span{display:none}.hero{margin-bottom:25px}.hero p{font-size:13px}.tool.optional{display:none}.cloud-plan-grid{grid-template-columns:1fr}.cloud-plan span{min-height:0}.project-pane{top:58px;left:0;width:100%;min-width:0;border-left:0}.project-pane.open{display:flex}main.project-open .content{display:none}}
     .mobile-menu{background:transparent;padding:0}.history .side-link-button{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     @media(max-width:760px){aside.mobile-open{display:flex;position:fixed;z-index:20;top:0;bottom:0;left:0;width:min(300px,86vw);height:100vh;overflow-y:auto;box-shadow:20px 0 80px #000b}}
+    .profile-button{border:1px solid #3d4650;background:#181c22;border-radius:8px;padding:7px 10px;color:#eef2f6;font-size:12px;font-weight:650;cursor:pointer}.profile-button:hover{border-color:#6f7d8b;background:#20252c}.language-switcher{display:flex;align-items:center;gap:3px;border:1px solid #303741;background:#14181e;border-radius:8px;padding:3px}.language-button{border:0;background:transparent;border-radius:5px;padding:4px 6px;color:#89919d;font-size:11px;font-weight:700;cursor:pointer}.language-button.active,.language-button:hover{background:#2a65d8;color:#fff}
+    .message.system{align-self:flex-start;border:1px solid #343b45;background:#181c22;color:#fff}.message.system b{color:#fff}.message.thinking{align-self:flex-start;border:1px solid #6b5524;background:#2b2415;color:#ffd66e}.legal-notice{border:1px solid #3b414a;border-radius:10px;background:#15191f;color:#aeb6c0;padding:10px 12px;margin:0 0 12px;font-size:11px;line-height:1.45}.legal-notice strong{color:#ffd66e}
+    .profile-dialog{width:min(680px,calc(100% - 24px));padding:20px;border:1px solid #303741;border-radius:16px;background:#111318;color:var(--text);box-shadow:0 24px 90px #000b}.profile-dialog::backdrop{background:#000b;backdrop-filter:blur(3px)}.profile-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}.profile-head h2{margin:0;font-size:21px}.profile-head p{margin:4px 0 0;color:#9aa3ae;font-size:12px}.profile-grid{display:grid;gap:8px}.profile-row{display:grid;grid-template-columns:180px 1fr;min-height:40px;border-radius:8px;overflow:hidden;background:#1a1c21}.profile-label{display:flex;align-items:center;gap:7px;padding:9px 12px;background:linear-gradient(100deg,#3569ff,#10bde7);color:#fff;font-size:13px;font-weight:650}.profile-value{display:flex;align-items:center;padding:9px 13px;color:#c6cbd3;font-size:13px}.profile-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.profile-actions .tool{font-size:12px}.profile-access{display:none;margin-top:14px;border:1px solid #303741;border-radius:10px;background:#171a20;padding:12px}.profile-access.open{display:block}.profile-access h3{margin:0 0 5px;font-size:14px}.profile-access p{margin:0 0 10px;color:#9ca5b0;font-size:11px}.profile-form{display:flex;gap:8px;flex-wrap:wrap}.profile-form input{min-width:0;flex:1;border:1px solid #3c4550;border-radius:7px;background:#0f1216;color:#fff;padding:8px 9px;font:inherit;font-size:12px}.profile-result{margin-top:9px;color:#ffd66e;font-size:12px;overflow-wrap:anywhere}.profile-warning{margin-top:12px;color:#8d96a1;font-size:10px;line-height:1.4}.nav-label,.foot,.attach-note{display:none}
   </style>
 </head>
 <body>
   <div class="shell">
     <aside>
-      <div class="brand"><div class="mark">R</div><div><div class="brand-name">RAGE</div><div class="brand-sub">coding assistant</div></div></div>
+      <div class="brand"><div class="mark">R</div><div><div class="brand-name">RAGE</div></div></div>
       <button class="new-chat" id="newChat"><span class="plus">＋</span> Новый чат</button>
       <button class="google-signin" id="googleSignIn" type="button">G&nbsp; Войти через Google</button>
       <div><div class="nav-label">Рабочее место</div><div class="side-link active"><span class="icon">⌘</span> Помощник по коду</div><button class="side-link side-link-button" id="openProject" type="button"><span class="icon">⌗</span> Мои проекты</button></div>
-      <div><div class="nav-label">Недавние чаты</div><div class="history" id="historyList"><div class="side-link">Пока нет чатов</div></div><div style="padding:5px 10px;color:#68717c;font-size:10px">История хранится только в этом браузере. Файлы не сохраняются в истории.</div></div>
-      <div class="side-bottom"><div class="status"><div class="status-row"><span class="dot" id="modelDot"></span><span id="modelState">Локальная модель</span></div>В режиме «Новичку» — 5 лёгких моделей для телефона. В «Профи» — 41 вариант; некоторые требуют мощного ПК и нескольких гигабайт памяти.</div></div>
+      <div><div class="nav-label">Недавние чаты</div><div class="history" id="historyList"><div class="side-link">Пока нет чатов</div></div></div>
+      <div class="side-bottom"><div class="status"><div class="status-row"><span class="dot" id="modelDot"></span><span id="modelState">Локальная модель</span></div></div></div>
     </aside>
     <main>
-      <header class="topbar"><div style="display:flex;align-items:center;gap:11px"><button class="mobile-menu" id="mobileMenu" type="button" aria-label="Открыть меню">☰</button><div class="model"><span class="model-dot"></span> Rage Code</div><span style="color:#59616c">/</span><span class="conversation-title" id="conversationTitle" style="color:#858e99;font-size:12px">Новый разговор</span></div><div class="top-right"><label for="experienceMode" class="visually-hidden">Режим моделей</label><select class="mode-select" id="experienceMode" aria-label="Режим моделей"><option value="beginner">Новичку</option><option value="pro">Профи</option></select><label for="modelSelect" class="visually-hidden">Локальная модель Rage</label><select class="model-select" id="modelSelect" aria-label="Выбрать локальную модель"></select><button class="cloud-models" id="cloudModels" type="button">Облачные</button><button class="install-app" id="installApp" type="button">Установить</button><span class="prototype">ЛОКАЛЬНО</span><span>RU</span></div></header>
+      <header class="topbar"><div style="display:flex;align-items:center;gap:11px"><button class="mobile-menu" id="mobileMenu" type="button" aria-label="Открыть меню">☰</button><div class="model"><span class="model-dot"></span> Rage Code</div><span style="color:#59616c">/</span><span class="conversation-title" id="conversationTitle" style="color:#858e99;font-size:12px">Новый разговор</span></div><div class="top-right"><label for="experienceMode" class="visually-hidden">Режим моделей</label><select class="mode-select" id="experienceMode" aria-label="Режим моделей"><option value="beginner">Новичку</option><option value="pro">Профи</option></select><label for="modelSelect" class="visually-hidden">Локальная модель Rage</label><select class="model-select" id="modelSelect" aria-label="Выбрать локальную модель Rage"></select><button class="cloud-models" id="cloudModels" type="button">Облачные</button><button class="install-app" id="installApp" type="button">Скачать приложение</button><button class="profile-button" id="profileButton" type="button">Мой профиль</button><div class="language-switcher" aria-label="Язык"><button class="language-button" type="button" data-language="en">EN</button><button class="language-button active" type="button" data-language="ru">RU</button><button class="language-button" type="button" data-language="uk">UA</button></div><span class="prototype">БЕТА-ТЕСТ</span></div></header>
       <dialog class="model-dialog" id="cloudDialog" aria-labelledby="cloudTitle"><h2 id="cloudTitle">Облачные модели</h2><p>Подключение к OpenRouter пока не настроено. В режиме облака Rage сможет выбирать из актуальных моделей, но сообщения и выбранные файлы будут отправляться выбранному провайдеру.</p><div class="cloud-plan-grid"><div class="cloud-plan"><strong>Бесплатные модели</strong><span>До 50 запросов в день на весь аккаунт OpenRouter, а не на каждого посетителя.</span><em>Скоро · сервер не подключён</em></div><div class="cloud-plan"><strong>Платные модели</strong><span>Сильные облачные модели; стоимость зависит от выбранной модели и расхода текста.</span><em>Скоро · оплата не настроена</em></div></div><ul><li>Ключ нельзя помещать в HTML или GitHub: нужен защищённый сервер.</li><li>Для общего сайта нужны лимит запросов и жёсткое ограничение расходов.</li><li>По условиям OpenRouter аккаунтом пользуются только совершеннолетние.</li></ul><p>Пока облако не настроено, выбирай локальную модель из списка выше. Чем она больше, тем больше загрузка и память; модель 3B предназначена для мощного ПК.</p><div class="dialog-actions"><button class="tool" id="closeCloudDialog" type="button">Понятно</button></div></dialog>
+      <dialog class="profile-dialog" id="profileDialog" aria-labelledby="profileTitle"><div class="profile-head"><div><h2 id="profileTitle">Мой профиль</h2><p>Rage · бета-тест</p></div><button class="tool" id="closeProfileDialog" type="button">Закрыть</button></div><div class="profile-grid"><div class="profile-row"><div class="profile-label">◉ UID</div><div class="profile-value" id="profileUid">—</div></div><div class="profile-row"><div class="profile-label">◆ Логин</div><div class="profile-value">Гость</div></div><div class="profile-row"><div class="profile-label">⚒ Группа</div><div class="profile-value" id="profileGroup">Пользователь</div></div><div class="profile-row"><div class="profile-label">✓ Статус</div><div class="profile-value">Бета-тестер</div></div><div class="profile-row"><div class="profile-label">◈ Канал</div><div class="profile-value">RAGE AI</div></div></div><div class="profile-actions"><button class="tool" id="adminAccessButton" type="button">Ты администратор</button><button class="tool" id="kpAccessButton" type="button">Тебя взяли в КП</button><a class="tool" href="https://t.me/RAGEAICOM" target="_blank" rel="noopener">Наш Telegram-канал</a></div><div class="profile-access" id="adminAccess"><h3>Вход администратора</h3><p>Пароль текущего дня для локального бета-теста: <code id="adminDailyCode"></code></p><form class="profile-form" id="adminForm"><input id="adminPassword" type="password" autocomplete="off" placeholder="Пароль администратора"><button class="tool" type="submit">Войти</button></form><div class="profile-result" id="adminResult"></div></div><div class="profile-access" id="kpAccess"><h3>Вход в КП</h3><p>Сначала введи имя, затем пароль из панели администратора.</p><form class="profile-form" id="kpForm"><input id="kpName" type="text" autocomplete="off" placeholder="Имя"><input id="kpPassword" type="password" inputmode="numeric" autocomplete="off" placeholder="Цифры"><button class="tool" type="submit">Войти</button></form><div class="profile-result" id="kpResult"></div></div><div class="profile-warning">Бета-тест: пароли хранятся только в этом браузере. Для настоящих ролей и защиты нужен сервер.</div></dialog>
       <section class="content">
         <div class="hero" id="hero"><div class="eyebrow"><b>✳</b> Твой напарник в коде</div><h1>Привет, я <span>Rage.</span><br>Что будем собирать?</h1><p>Разберём ошибку, объясним незнакомый код или начнём проект с нуля.</p></div>
         <div class="conversation" id="conversation" aria-live="polite"></div>
         <div class="notice show" id="notice" role="status">Модель работает в браузере. Rage читает только файлы, которые ты сам выберешь; они не загружаются на сервер. Для изображений доступно распознавание текста.</div>
+        <div class="legal-notice" id="legalNotice"><strong>Формальности бета-теста:</strong> ответы генерируются моделью и могут содержать ошибки. Проверяй код и не передавай секреты. Rage не несёт ответственности за последствия использования ответа.</div>
         <form class="composer" id="chatForm"><textarea id="prompt" aria-label="Сообщение Rage" placeholder="Опиши задачу или вставь фрагмент кода…"></textarea><div class="attachments" id="attachments"></div><input class="file-input" id="fileInput" type="file" multiple accept="image/*,.txt,.md,.json,.js,.ts,.jsx,.tsx,.py,.html,.css,.xml,.csv,.log,.yaml,.yml,.sql,.java,.cs,.cpp,.c,.h,.rs,.go,.sh,.bat,.ps1"><input class="file-input" id="photoInput" type="file" accept="image/*"><div class="composer-bottom"><div class="tools"><button class="tool" type="button" id="fileBtn">📎 Файлы</button><button class="tool" type="button" id="photoBtn" title="Прикрепить фото: Rage распознает только текст на нём">🖼 Фото</button><button class="tool" type="button" id="videoBtn" title="Показать возможности видео">🎞 Видео</button><button class="tool" type="button" id="audioBtn" title="Озвучить текст голосом устройства">🔊 Аудио</button><button class="tool" type="button" id="codeBtn">&lt;/&gt; Код</button><button class="tool optional" type="button" id="clearBtn">Очистить</button></div><button class="send" id="sendBtn" type="submit">Отправить <span class="send-icon">↑</span></button></div></form>
         <div class="attach-note">Фото можно прикрепить для распознавания текста. Аудио читает ответ голосом устройства. Генераторы фото и видео требуют отдельного облачного сервиса.</div>
         <div class="suggestions" id="suggestions"><div class="suggestions-label">С чего начнём?</div><div class="cards"><button class="card" data-prompt="Объясни этот код простыми словами:\n\n"><div class="card-icon">⌘</div><div><strong>Объяснить код</strong><span>Пойми, что делает незнакомый фрагмент</span></div></button><button class="card" data-prompt="Помоги найти ошибку. Вот код и сообщение об ошибке:\n\n"><div class="card-icon">⌁</div><div><strong>Найти ошибку</strong><span>Разберёмся, почему код не работает</span></div></button><button class="card" data-prompt="Помоги написать функцию, которая "><div class="card-icon">✳</div><div><strong>Написать функцию</strong><span>Опиши задачу — начнём с решения</span></div></button><button class="card" data-prompt="Помоги создать чит-код или мод для одиночной игры. Игра и движок: "><div class="card-icon">🎮</div><div><strong>Чит-код или мод</strong><span>Для одиночной игры или своего проекта</span></div></button></div></div>
@@ -270,6 +275,173 @@
     }
 
     renderChatHistory();
+
+    const languageText = {
+      ru: {
+        newChat: 'Новый чат', signIn: 'Войти через Google', projects: 'Мои проекты', cloud: 'Облачные', download: 'Скачать приложение', profile: 'Мой профиль',
+        modeBeginner: 'Новичку', modePro: 'Профи', heroEyebrow: 'Твой напарник в коде', heroTitle: 'Привет, я <span>Rage.</span><br>Что будем собирать?', heroSub: 'Разберём ошибку, объясним незнакомый код или начнём проект с нуля.',
+        prompt: 'Опиши задачу или вставь фрагмент кода…', files: '📎 Файлы', photo: '🖼 Фото', video: '🎞 Видео', audio: '🔊 Аудио', code: '</> Код', clear: 'Очистить', send: 'Отправить', suggestions: 'С чего начнём?',
+        explain: 'Объяснить код', explainSub: 'Пойми, что делает незнакомый фрагмент', find: 'Найти ошибку', findSub: 'Разберёмся, почему код не работает', function: 'Написать функцию', functionSub: 'Опиши задачу — начнём с решения', mod: 'Чит-код или мод', modSub: 'Для одиночной игры или своего проекта',
+        legalTitle: 'Формальности бета-теста:', legal: ' ответы генерируются моделью и могут содержать ошибки. Проверяй код и не передавай секреты. Rage не несёт ответственности за последствия использования ответа.', profileClose: 'Закрыть', admin: 'Ты администратор', kp: 'Тебя взяли в КП', telegram: 'Наш Telegram-канал'
+      },
+      en: {
+        newChat: 'New chat', signIn: 'Sign in with Google', projects: 'My projects', cloud: 'Cloud', download: 'Download app', profile: 'My profile',
+        modeBeginner: 'Beginner', modePro: 'Pro', heroEyebrow: 'Your coding partner', heroTitle: 'Hi, I am <span>Rage.</span><br>What are we building?', heroSub: 'Debug code, explain something unfamiliar, or start a new project.',
+        prompt: 'Describe a task or paste code…', files: '📎 Files', photo: '🖼 Photo', video: '🎞 Video', audio: '🔊 Audio', code: '</> Code', clear: 'Clear', send: 'Send', suggestions: 'Where should we start?',
+        explain: 'Explain code', explainSub: 'Understand an unfamiliar snippet', find: 'Find a bug', findSub: 'Work out why the code fails', function: 'Write a function', functionSub: 'Describe the task and start', mod: 'Cheat code or mod', modSub: 'For a single-player game or your own project',
+        legalTitle: 'Beta test notice:', legal: ' answers are generated by a model and may be wrong. Check code and never share secrets. Rage is not responsible for consequences of using an answer.', profileClose: 'Close', admin: 'Are you an administrator?', kp: 'You are in the project team', telegram: 'Our Telegram channel'
+      },
+      uk: {
+        newChat: 'Новий чат', signIn: 'Увійти через Google', projects: 'Мої проєкти', cloud: 'Хмарні', download: 'Завантажити застосунок', profile: 'Мій профіль',
+        modeBeginner: 'Початківцю', modePro: 'Профі', heroEyebrow: 'Твій напарник у коді', heroTitle: 'Привіт, я <span>Rage.</span><br>Що будемо створювати?', heroSub: 'Знайдемо помилку, пояснимо незнайомий код або почнемо проєкт.',
+        prompt: 'Опиши завдання або встав фрагмент коду…', files: '📎 Файли', photo: '🖼 Фото', video: '🎞 Відео', audio: '🔊 Аудіо', code: '</> Код', clear: 'Очистити', send: 'Надіслати', suggestions: 'З чого почнемо?',
+        explain: 'Пояснити код', explainSub: 'Зрозуміти незнайомий фрагмент', find: 'Знайти помилку', findSub: 'З’ясувати, чому код не працює', function: 'Написати функцію', functionSub: 'Опиши завдання — почнемо', mod: 'Чит-код або мод', modSub: 'Для одиночної гри або власного проєкту',
+        legalTitle: 'Формальності бета-тесту:', legal: ' відповіді генерує модель, тому вони можуть містити помилки. Перевіряй код і не передавай секрети. Rage не відповідає за наслідки використання відповіді.', profileClose: 'Закрити', admin: 'Ти адміністратор', kp: 'Тебе взяли до КП', telegram: 'Наш Telegram-канал'
+      }
+    };
+
+    function applyLanguage(language) {
+      const lang = languageText[language] ? language : 'ru';
+      const text = languageText[lang];
+      localStorage.setItem('rage-language', lang);
+      document.documentElement.lang = lang === 'uk' ? 'uk' : lang;
+      document.querySelector('#newChat').innerHTML = `<span class="plus">＋</span> ${text.newChat}`;
+      document.querySelector('#googleSignIn').textContent = `G  ${text.signIn}`;
+      document.querySelector('#openProject').innerHTML = `<span class="icon">⌗</span> ${text.projects}`;
+      document.querySelector('#cloudModels').textContent = text.cloud;
+      document.querySelector('#installApp').textContent = text.download;
+      document.querySelector('#profileButton').textContent = text.profile;
+      document.querySelector('#experienceMode option[value="beginner"]').textContent = text.modeBeginner;
+      document.querySelector('#experienceMode option[value="pro"]').textContent = text.modePro;
+      document.querySelector('#hero .eyebrow').innerHTML = `<b>✳</b> ${text.heroEyebrow}`;
+      document.querySelector('#hero h1').innerHTML = text.heroTitle;
+      document.querySelector('#hero p').textContent = text.heroSub;
+      document.querySelector('#prompt').placeholder = text.prompt;
+      document.querySelector('#fileBtn').textContent = text.files;
+      document.querySelector('#photoBtn').textContent = text.photo;
+      document.querySelector('#videoBtn').textContent = text.video;
+      document.querySelector('#audioBtn').textContent = text.audio;
+      document.querySelector('#codeBtn').textContent = text.code;
+      document.querySelector('#clearBtn').textContent = text.clear;
+      document.querySelector('#sendBtn').innerHTML = `${text.send} <span class="send-icon">↑</span>`;
+      document.querySelector('#closeProfileDialog').textContent = text.profileClose;
+      document.querySelector('#adminAccessButton').textContent = text.admin;
+      document.querySelector('#kpAccessButton').textContent = text.kp;
+      document.querySelector('#profileDialog a').textContent = text.telegram;
+      document.querySelector('.suggestions-label').textContent = text.suggestions;
+      const cards = [...document.querySelectorAll('.card')];
+      [[text.explain,text.explainSub],[text.find,text.findSub],[text.function,text.functionSub],[text.mod,text.modSub]].forEach(([title,sub], index) => {
+        cards[index]?.querySelector('strong') && (cards[index].querySelector('strong').textContent = title);
+        cards[index]?.querySelector('span') && (cards[index].querySelector('span').textContent = sub);
+      });
+      document.querySelector('#legalNotice').innerHTML = `<strong>${text.legalTitle}</strong>${text.legal}`;
+      document.querySelectorAll('.language-button').forEach(button => button.classList.toggle('active', button.dataset.language === lang));
+    }
+
+    document.querySelectorAll('.language-button').forEach(button => button.addEventListener('click', () => applyLanguage(button.dataset.language)));
+    applyLanguage(localStorage.getItem('rage-language') || 'ru');
+
+    const profileDialog = document.querySelector('#profileDialog');
+    const profileUid = document.querySelector('#profileUid');
+    const profileGroup = document.querySelector('#profileGroup');
+    const adminAccess = document.querySelector('#adminAccess');
+    const kpAccess = document.querySelector('#kpAccess');
+    const adminResult = document.querySelector('#adminResult');
+    const kpResult = document.querySelector('#kpResult');
+
+    function getProfileUid() {
+      let uid = localStorage.getItem('rage-profile-uid');
+      if (!uid) {
+        const bytes = new Uint8Array(6);
+        crypto.getRandomValues(bytes);
+        uid = `RAGE-${[...bytes].map(value => value.toString(16).padStart(2, '0')).join('').toUpperCase()}`;
+        localStorage.setItem('rage-profile-uid', uid);
+      }
+      return uid;
+    }
+
+    function getDayStamp() {
+      const now = new Date();
+      return `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
+    }
+
+    function getAdminPassword() {
+      return `RAGE-ADMIN-${getDayStamp()}`;
+    }
+
+    function getKpRecord() {
+      try {
+        const record = JSON.parse(localStorage.getItem('rage-kp-password') || 'null');
+        return record && Number(record.expiresAt) > Date.now() ? record : null;
+      } catch { return null; }
+    }
+
+    function openProfileAccess(panel) {
+      adminAccess.classList.toggle('open', panel === 'admin');
+      kpAccess.classList.toggle('open', panel === 'kp');
+      if (panel === 'admin') {
+        document.querySelector('#adminDailyCode').textContent = getAdminPassword();
+        document.querySelector('#adminPassword').focus();
+      } else {
+        document.querySelector('#kpName').focus();
+      }
+    }
+
+    function createKpPassword() {
+      const value = String(Math.floor(100000 + Math.random() * 900000));
+      const record = { value, createdAt: Date.now(), expiresAt: Date.now() + 24 * 60 * 60 * 1000 };
+      localStorage.setItem('rage-kp-password', JSON.stringify(record));
+      adminResult.textContent = `Пароль КП создан на 24 часа: ${value}`;
+    }
+
+    function openProfile() {
+      profileUid.textContent = getProfileUid();
+      document.querySelector('#adminDailyCode').textContent = getAdminPassword();
+      if (!profileDialog.open) profileDialog.showModal();
+    }
+
+    document.querySelector('#profileButton').addEventListener('click', openProfile);
+    document.querySelector('#closeProfileDialog').addEventListener('click', () => profileDialog.close());
+    profileDialog.addEventListener('click', event => { if (event.target === profileDialog) profileDialog.close(); });
+    document.querySelector('#adminAccessButton').addEventListener('click', () => openProfileAccess('admin'));
+    document.querySelector('#kpAccessButton').addEventListener('click', () => openProfileAccess('kp'));
+    document.querySelector('#adminForm').addEventListener('submit', event => {
+      event.preventDefault();
+      const password = document.querySelector('#adminPassword').value.trim();
+      if (password !== getAdminPassword()) {
+        adminResult.textContent = 'Неверный пароль. Код меняется каждые 24 часа.';
+        return;
+      }
+      profileGroup.textContent = 'Администратор';
+      adminResult.innerHTML = '';
+      const createButton = document.createElement('button');
+      createButton.type = 'button';
+      createButton.className = 'tool';
+      createButton.textContent = 'Сделать пароль для КП';
+      createButton.addEventListener('click', createKpPassword);
+      adminResult.append('Доступ разрешён. ', createButton);
+    });
+    document.querySelector('#kpForm').addEventListener('submit', event => {
+      event.preventDefault();
+      const name = document.querySelector('#kpName').value.trim();
+      const password = document.querySelector('#kpPassword').value.trim();
+      const record = getKpRecord();
+      if (!name || !/^\d+$/.test(password)) {
+        kpResult.textContent = 'Введи имя и цифры пароля.';
+        return;
+      }
+      if (!record) {
+        kpResult.textContent = 'Пароль КП ещё не создан или уже истёк. Попроси администратора создать новый.';
+        return;
+      }
+      if (password !== record.value) {
+        kpResult.textContent = 'Неверные данные для входа в КП.';
+        return;
+      }
+      profileGroup.textContent = 'КП';
+      localStorage.setItem('rage-kp-name', name);
+      kpResult.textContent = `Добро пожаловать в КП, ${name}.`;
+    });
 
     function showConversation() {
       hero.style.display = 'none';
@@ -980,6 +1152,7 @@
       const visibleUserText = text || 'Посмотри прикреплённые файлы.';
 
       showConversation();
+      document.querySelector('#legalNotice').hidden = true;
       addMessage('user', visibleUserText, files);
       activeChatItems.push({ role: 'user', text: visibleUserText, files: files.map(item => item.file.name) });
       saveCurrentChat();
@@ -999,7 +1172,7 @@
         messages.push({ role: 'user', content: userContent });
         const context = [messages[0], ...messages.slice(1).slice(-8)];
         draftMessage = document.createElement('div');
-        draftMessage.className = 'message system';
+        draftMessage.className = 'message thinking';
         draftMessage.textContent = 'Модель пишет ответ…';
         conversation.append(draftMessage);
         let streamedText = '';
