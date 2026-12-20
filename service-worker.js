@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rage-shell-v1';
+const CACHE_NAME = 'rage-shell-v2';
 const APP_SHELL = [
   './',
   './index.html',
