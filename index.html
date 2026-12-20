@@ -1292,6 +1292,11 @@
     }
 
     document.querySelectorAll('.card').forEach(card => card.addEventListener('click', () => {
+      if (!hasChatAccess()) {
+        setStatus('Сначала подтверди доступ как КП или администратор.', true);
+        openProfile();
+        return;
+      }
       promptBox.value = card.dataset.prompt.replaceAll('\\n', '\n');
       promptBox.focus();
     }));
