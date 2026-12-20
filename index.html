@@ -48,8 +48,8 @@
         <div class="conversation" id="conversation" aria-live="polite"></div>
         <div class="notice show" id="notice" role="status">Модель работает в браузере. Rage читает только файлы, которые ты сам выберешь; они не загружаются на сервер. Для изображений доступно распознавание текста.</div>
         <div class="legal-notice" id="legalNotice"><strong>Формальности бета-теста:</strong> ответы генерируются моделью и могут содержать ошибки. Проверяй код и не передавай секреты. Rage не несёт ответственности за последствия использования ответа.</div>
-        <div class="access-gate" id="accessGate"><div><strong id="accessGateTitle">Доступ закрыт</strong><span id="accessGateText">Сначала подтверди, что ты администратор или участник КП.</span></div><button class="tool" id="openAccessButton" type="button">Подтвердить доступ</button></div>
-        <form class="composer is-locked" id="chatForm"><textarea id="prompt" aria-label="Сообщение Rage" placeholder="Опиши задачу или вставь фрагмент кода…" disabled></textarea><div class="attachments" id="attachments"></div><input class="file-input" id="fileInput" type="file" multiple accept="image/*,.txt,.md,.json,.js,.ts,.jsx,.tsx,.py,.html,.css,.xml,.csv,.log,.yaml,.yml,.sql,.java,.cs,.cpp,.c,.h,.rs,.go,.sh,.bat,.ps1"><input class="file-input" id="photoInput" type="file" accept="image/*"><div class="composer-bottom"><div class="tools"><button class="tool" type="button" id="fileBtn" disabled>📎 Файлы</button><button class="tool" type="button" id="photoBtn" title="Создать фото по описанию" disabled>🖼 Фото</button><button class="tool" type="button" id="videoBtn" title="Создать видео по описанию" disabled>🎞 Видео</button><button class="tool" type="button" id="audioBtn" title="Создать аудио по описанию" disabled>🔊 Аудио</button><button class="tool" type="button" id="codeBtn" disabled>&lt;/&gt; Код</button><button class="tool optional" type="button" id="clearBtn" disabled>Очистить</button></div><button class="send" id="sendBtn" type="submit" disabled>Отправить <span class="send-icon">↑</span></button></div></form>
+        <div class="access-gate" id="accessGate" hidden><div><strong id="accessGateTitle">Режим пользователя</strong><span id="accessGateText">Можно пользоваться Rage без входа.</span></div><button class="tool" id="openAccessButton" type="button">Войти в КП</button></div>
+        <form class="composer" id="chatForm"><textarea id="prompt" aria-label="Сообщение Rage" placeholder="Опиши задачу или вставь фрагмент кода…"></textarea><div class="attachments" id="attachments"></div><input class="file-input" id="fileInput" type="file" multiple accept="image/*,.txt,.md,.json,.js,.ts,.jsx,.tsx,.py,.html,.css,.xml,.csv,.log,.yaml,.yml,.sql,.java,.cs,.cpp,.c,.h,.rs,.go,.sh,.bat,.ps1"><input class="file-input" id="photoInput" type="file" accept="image/*"><div class="composer-bottom"><div class="tools"><button class="tool" type="button" id="fileBtn">📎 Файлы</button><button class="tool" type="button" id="photoBtn" title="Создать фото по описанию">🖼 Фото</button><button class="tool" type="button" id="videoBtn" title="Создать видео по описанию">🎞 Видео</button><button class="tool" type="button" id="audioBtn" title="Создать аудио по описанию">🔊 Аудио</button><button class="tool" type="button" id="codeBtn">&lt;/&gt; Код</button><button class="tool optional" type="button" id="clearBtn">Очистить</button></div><button class="send" id="sendBtn" type="submit">Отправить <span class="send-icon">↑</span></button></div></form>
         <div class="attach-note">Фото можно прикрепить для распознавания текста. Аудио читает ответ голосом устройства. Генераторы фото и видео требуют отдельного облачного сервиса.</div>
         <div class="suggestions" id="suggestions"><div class="suggestions-label">С чего начнём?</div><div class="cards"><button class="card" data-prompt="Объясни этот код простыми словами:\n\n"><div class="card-icon">⌘</div><div><strong>Объяснить код</strong><span>Пойми, что делает незнакомый фрагмент</span></div></button><button class="card" data-prompt="Помоги найти ошибку. Вот код и сообщение об ошибке:\n\n"><div class="card-icon">⌁</div><div><strong>Найти ошибку</strong><span>Разберёмся, почему код не работает</span></div></button><button class="card" data-prompt="Помоги написать функцию, которая "><div class="card-icon">✳</div><div><strong>Написать функцию</strong><span>Опиши задачу — начнём с решения</span></div></button><button class="card" data-prompt="Помоги создать чит-код или мод для одиночной игры. Игра и движок: "><div class="card-icon">🎮</div><div><strong>Чит-код или мод</strong><span>Для одиночной игры или своего проекта</span></div></button></div></div>
         <div class="foot" id="modelFoot">Qwen2.5-Coder 0.5B · бесплатно, локально · около 555 МБ при первой загрузке. Проверяй код перед запуском.</div>
@@ -377,6 +377,14 @@
     let accessRole = ['admin', 'kp'].includes(sessionStorage.getItem(ACCESS_ROLE_KEY)) ? sessionStorage.getItem(ACCESS_ROLE_KEY) : 'guest';
 
     function hasChatAccess() {
+      return true;
+    }
+
+    function canManageModels() {
+      return accessRole === 'admin' || accessRole === 'kp';
+    }
+
+    function canEditProject() {
       return accessRole === 'admin' || accessRole === 'kp';
     }
 
@@ -401,16 +409,17 @@
       document.querySelectorAll('#chatForm .tool').forEach(button => { button.disabled = !allowed; });
       modelSelect.disabled = !allowed;
       experienceModeSelect.disabled = !allowed;
-      accessGate.hidden = allowed;
+      accessGate.hidden = true;
       const uiLanguage = languageText[localStorage.getItem('rage-language')] || languageText.ru;
-      accessGateTitle.textContent = allowed ? `Доступ: ${roleTitle()}` : uiLanguage.accessTitle;
-      accessGateText.textContent = allowed ? (accessRole === 'admin' ? 'У тебя полный доступ администратора.' : 'Ты подтверждён как участник КП.') : uiLanguage.accessText;
+      accessGateTitle.textContent = `Режим: ${roleTitle()}`;
+      accessGateText.textContent = accessRole === 'admin' ? 'Полный доступ к управлению.' : accessRole === 'kp' ? 'Можно менять файлы и добавлять модели.' : 'Можно пользоваться чатом и моделями без входа.';
       profileGroup.textContent = roleTitle();
-      profileStatus.textContent = allowed ? `Подтверждён: ${roleTitle()}` : 'Нужно подтверждение';
-      document.querySelectorAll('#chooseProjectFolder,#chooseProjectFiles,#newProjectFile').forEach(button => { button.disabled = !allowed; });
-      document.querySelector('#addModelButton').disabled = !allowed;
-      document.querySelector('#renameProjectButton').disabled = !allowed;
-      document.querySelector('#deleteProjectButton').disabled = !allowed;
+      profileStatus.textContent = accessRole === 'guest' ? 'Можно пользоваться без входа' : `Подтверждён: ${roleTitle()}`;
+      document.querySelectorAll('#chooseProjectFolder,#chooseProjectFiles').forEach(button => { button.disabled = false; });
+      document.querySelector('#newProjectFile').disabled = !canEditProject();
+      document.querySelector('#addModelButton').disabled = !canManageModels();
+      document.querySelector('#renameProjectButton').disabled = !canManageModels();
+      document.querySelector('#deleteProjectButton').disabled = accessRole !== 'admin' && accessRole !== 'kp';
       if (accessRole === 'admin') document.querySelector('#adminTools').hidden = false;
     }
 
@@ -873,8 +882,8 @@
     }
 
     function addCustomModel() {
-      if (!hasChatAccess()) {
-        setStatus('Сначала подтверди доступ как КП или администратор.', true);
+      if (!canManageModels()) {
+        setStatus('Добавлять модели может только администратор или КП.', true);
         openProfile();
         return;
       }
@@ -886,6 +895,10 @@
 
     function saveCustomModel(event) {
       event.preventDefault();
+      if (!canManageModels()) {
+        setStatus('Добавлять модели может только администратор или КП.', true);
+        return;
+      }
       const name = document.querySelector('#customModelName').value.trim();
       const repository = document.querySelector('#customModelRepository').value.trim();
       if (!name || !repository) return;
@@ -912,8 +925,8 @@
     }
 
     function handleProjectRequest(kind) {
-      if (!hasChatAccess()) {
-        setStatus('Сначала подтверди доступ как КП или администратор.', true);
+      if (!canManageModels()) {
+        setStatus('Менять или удалять проект может только администратор или КП.', true);
         openProfile();
         return;
       }
@@ -966,14 +979,15 @@
         if (!file) throw new Error('Файл больше недоступен. Выбери его снова.');
         if (file.size > 512 * 1024) throw new Error('Файл больше 512 КБ. Для редактора выбери файл поменьше.');
         const text = await file.text();
+        const editable = canEditProject();
         activeProjectEntry = entry;
         projectEditor.value = text;
-        projectEditor.disabled = false;
+        projectEditor.disabled = !editable;
         projectFileLabel.textContent = entry.path || entry.name;
         insertProjectFile.disabled = false;
         previewProjectFile.disabled = projectExtension(entry.name) !== 'html';
-        saveProjectFile.disabled = false;
-        projectSaveStatus.textContent = entry.handle ? 'Можно сохранить изменения по кнопке.' : 'Выбран файл только для чтения; сохранение скачает копию.';
+        saveProjectFile.disabled = !editable;
+        projectSaveStatus.textContent = editable ? (entry.handle ? 'Можно сохранить изменения по кнопке.' : 'Выбран файл; сохранение скачает копию.') : 'Только просмотр. Для изменения файла войди как КП или администратор.';
         renderProjectEntries(projectEntries);
       } catch (error) {
         setStatus(String(error?.message || error), true);
@@ -1001,11 +1015,6 @@
     }
 
     document.querySelector('#openProject').addEventListener('click', () => {
-      if (!hasChatAccess()) {
-        setStatus('Рабочая область доступна только после подтверждения КП или администратора.', true);
-        openProfile();
-        return;
-      }
       projectPane.classList.add('open');
       document.querySelector('main').classList.add('project-open');
       document.querySelector('aside').classList.remove('mobile-open');
@@ -1027,6 +1036,11 @@
     const renameProjectDialog = document.querySelector('#renameProjectDialog');
     document.querySelector('#renameProjectForm').addEventListener('submit', event => {
       event.preventDefault();
+      if (!canManageModels()) {
+        setStatus('Переименовывать проект может только администратор или КП.', true);
+        renameProjectDialog.close();
+        return;
+      }
       const nextName = document.querySelector('#projectNameInput').value.trim();
       if (!nextName) return;
       projectFolderName.textContent = nextName.slice(0, 120);
@@ -1042,7 +1056,7 @@
         return;
       }
       try {
-        const handle = await window.showDirectoryPicker({ mode: 'readwrite' });
+        const handle = await window.showDirectoryPicker({ mode: canEditProject() ? 'readwrite' : 'read' });
         projectDirectoryHandle = handle;
         projectFolderName.textContent = handle.name;
         projectEntries = await listProjectDirectory(handle);
@@ -1172,6 +1186,10 @@
 
     saveProjectFile.addEventListener('click', async () => {
       if (!activeProjectEntry) return;
+      if (!canEditProject()) {
+        setStatus('Сохранять изменения может только администратор или КП.', true);
+        return;
+      }
       try {
         const name = activeProjectEntry.name;
         await saveProjectText(name, projectEditor.value, activeProjectEntry.handle || null);
@@ -1296,11 +1314,6 @@
     }
 
     document.querySelectorAll('.card').forEach(card => card.addEventListener('click', () => {
-      if (!hasChatAccess()) {
-        setStatus('Сначала подтверди доступ как КП или администратор.', true);
-        openProfile();
-        return;
-      }
       promptBox.value = card.dataset.prompt.replaceAll('\\n', '\n');
       promptBox.focus();
     }));
@@ -1322,11 +1335,6 @@
     const videoDialog = document.querySelector('#videoDialog');
     const audioDialog = document.querySelector('#audioDialog');
     function openMediaDialog(dialog, field, fallback = '') {
-      if (!hasChatAccess()) {
-        setStatus('Медиа-инструменты доступны только подтверждённому администратору или КП.', true);
-        openProfile();
-        return;
-      }
       if (!field.value.trim() && fallback) field.value = fallback.slice(0, Number(field.maxLength) || 1200);
       if (!dialog.open) dialog.showModal();
       field.focus();
@@ -1435,12 +1443,6 @@
 
     form.addEventListener('submit', async event => {
       event.preventDefault();
-      if (!hasChatAccess()) {
-        setStatus('Сообщения доступны только подтверждённому администратору или КП.', true);
-        openProfile();
-        openProfileAccess('kp');
-        return;
-      }
       const text = promptBox.value.trim();
       if ((!text && !selectedFiles.length) || sendButton.disabled) return;
       const files = [...selectedFiles];
