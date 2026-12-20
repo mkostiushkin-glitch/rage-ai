@@ -73,6 +73,11 @@
   </div>
   <script type="module">
     import { pipeline, TextStreamer } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2';
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+    const SUPABASE_URL = 'https://pzjxykbwaqifhyqtnehn.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_m84-5fc_KANORHnapldsOQ_j9VW_GeM';
+    const rageSupabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
     const models = {
       qwen05: { id: 'onnx-community/Qwen2.5-Coder-0.5B-Instruct', name: 'Qwen2.5-Coder 0.5B', size: 'около 555 МБ', powerful: false },
@@ -383,6 +388,10 @@
     const ADMIN_PASSWORD = '1356278899';
     const ACCESS_ROLE_KEY = 'rage-access-role';
     let accessRole = ['admin', 'kp'].includes(sessionStorage.getItem(ACCESS_ROLE_KEY)) ? sessionStorage.getItem(ACCESS_ROLE_KEY) : 'guest';
+    if (accessRole === 'kp' && !sessionStorage.getItem('rage-kp-session')) {
+      accessRole = 'guest';
+      sessionStorage.removeItem(ACCESS_ROLE_KEY);
+    }
 
     function hasChatAccess() {
       return true;
@@ -442,11 +451,14 @@
       return ADMIN_PASSWORD;
     }
 
-    function getKpRecord() {
-      try {
-        const record = JSON.parse(localStorage.getItem('rage-kp-password') || 'null');
-        return record && !record.used && Number(record.expiresAt) > Date.now() ? record : null;
-      } catch { return null; }
+    function getKpSessionToken() {
+      return sessionStorage.getItem('rage-kp-session') || '';
+    }
+
+    async function callBackend(functionName, params = {}) {
+      const { data, error } = await rageSupabase.rpc(functionName, params);
+      if (error) throw error;
+      return data;
     }
 
     function loadAdminRequests() {
@@ -460,10 +472,24 @@
       localStorage.setItem('rage-admin-requests', JSON.stringify(requests.slice(0, 30)));
     }
 
-    function renderAdminRequests() {
+    async function renderAdminRequests() {
       const list = document.querySelector('#adminRequests');
       if (!list) return;
-      const requests = loadAdminRequests();
+      let requests;
+      try {
+        const remote = await callBackend('rage_list_requests', { p_admin_password: getAdminPassword() });
+        requests = (Array.isArray(remote) ? remote : []).map(item => ({
+          id: item.id,
+          kind: item.kind,
+          from: item.from_name,
+          project: item.project,
+          createdAt: item.created_at,
+          remote: true
+        }));
+      } catch (error) {
+        console.warn('Не удалось загрузить запросы из Supabase:', error);
+        requests = loadAdminRequests();
+      }
       list.replaceChildren();
       if (!requests.length) {
         const empty = document.createElement('div');
@@ -487,8 +513,17 @@
         done.type = 'button';
         done.className = 'tool';
         done.textContent = 'Прочитано';
-        done.addEventListener('click', () => {
-          saveAdminRequests(loadAdminRequests().filter(item => item.id !== request.id));
+        done.addEventListener('click', async () => {
+          if (request.remote) {
+            try {
+              await callBackend('rage_mark_request_read', { p_admin_password: getAdminPassword(), p_id: request.id });
+            } catch (error) {
+              setStatus(`Не удалось отметить запрос: ${String(error?.message || error)}`, true);
+              return;
+            }
+          } else {
+            saveAdminRequests(loadAdminRequests().filter(item => item.id !== request.id));
+          }
           renderAdminRequests();
         });
         row.append(text, done);
@@ -496,7 +531,21 @@
       });
     }
 
-    function createAdminRequest(kind) {
+    async function createAdminRequest(kind) {
+      try {
+        const remote = await callBackend('rage_create_request', {
+          p_session_token: getKpSessionToken(),
+          p_kind: kind,
+          p_project: projectFolderName.textContent
+        });
+        if (!remote?.ok) throw new Error(remote?.message || 'Сервер не принял запрос.');
+        setStatus(kind === 'delete' ? 'Запрос на удаление отправлен администратору.' : 'Запрос на переименование отправлен администратору.');
+        kpResult.textContent = 'Запрос отправлен администратору.';
+        if (profileDialog.open) openProfileAccess('kp');
+        return;
+      } catch (error) {
+        console.warn('Не удалось отправить запрос в Supabase:', error);
+      }
       const requests = loadAdminRequests();
       requests.unshift({
         id: createChatId(),
@@ -522,16 +571,28 @@
       }
     }
 
-    function createKpPassword() {
+    async function createKpPassword() {
       const name = document.querySelector('#kpAdminName').value.trim();
       const value = document.querySelector('#kpAdminPassword').value.trim();
       if (!name || !/^\d{4,20}$/.test(value)) {
         document.querySelector('#kpPasswordResult').textContent = 'Введи имя КП и цифровой пароль от 4 до 20 цифр.';
         return;
       }
-      const record = { name, value, used: false, createdAt: Date.now(), expiresAt: Date.now() + 60 * 60 * 1000 };
-      localStorage.setItem('rage-kp-password', JSON.stringify(record));
-      document.querySelector('#kpPasswordResult').textContent = `Пароль: ${value} · действует 1 час · одно использование.`;
+      try {
+        const result = await callBackend('rage_create_kp', {
+          p_admin_password: getAdminPassword(),
+          p_name: name,
+          p_password: value
+        });
+        if (!result?.ok) {
+          document.querySelector('#kpPasswordResult').textContent = result?.message || 'Не удалось создать пароль КП.';
+          return;
+        }
+        localStorage.removeItem('rage-kp-password');
+        document.querySelector('#kpPasswordResult').textContent = `Пароль: ${value} · действует 1 час · одно использование на всех устройствах.`;
+      } catch (error) {
+        document.querySelector('#kpPasswordResult').textContent = `Сервер авторизации недоступен: ${String(error?.message || error)}`;
+      }
     }
 
     function openProfile() {
@@ -558,27 +619,27 @@
       document.querySelector('#adminTools').hidden = false;
       renderAdminRequests();
     });
-    document.querySelector('#kpForm').addEventListener('submit', event => {
+    document.querySelector('#kpForm').addEventListener('submit', async event => {
       event.preventDefault();
       const name = document.querySelector('#kpName').value.trim();
       const password = document.querySelector('#kpPassword').value.trim();
-      const record = getKpRecord();
       if (!name || !/^\d+$/.test(password)) {
         kpResult.textContent = 'Введи имя и цифры пароля.';
         return;
       }
-      if (!record) {
-        kpResult.textContent = 'Пароль КП не создан, уже использован или истёк. Попроси администратора создать новый.';
-        return;
+      kpResult.textContent = 'Проверяю данные…';
+      try {
+        const result = await callBackend('rage_login_kp', { p_name: name, p_password: password });
+        if (!result?.ok) {
+          kpResult.textContent = result?.message || 'Неверные данные для входа в КП.';
+          return;
+        }
+        sessionStorage.setItem('rage-kp-session', result.session_token);
+        setAccessRole('kp', result.name || name);
+        kpResult.textContent = `Добро пожаловать в КП, ${result.name || name}.`;
+      } catch (error) {
+        kpResult.textContent = `Сервер авторизации недоступен: ${String(error?.message || error)}`;
       }
-      if (name !== record.name || password !== record.value) {
-        kpResult.textContent = 'Неверные данные для входа в КП.';
-        return;
-      }
-      record.used = true;
-      localStorage.setItem('rage-kp-password', JSON.stringify(record));
-      setAccessRole('kp', name);
-      kpResult.textContent = `Добро пожаловать в КП, ${name}.`;
     });
 
     updateAccessUI();
@@ -866,6 +927,25 @@
       setStatus(`Выбрана ${model.name}. Первая загрузка — ${model.size}; более крупная модель требует больше памяти.`);
     });
 
+    async function syncCloudModels() {
+      try {
+        const remote = await callBackend('rage_list_models');
+        if (!Array.isArray(remote)) return;
+        const saved = [];
+        remote.forEach(item => {
+          if (!item?.model_key || !item?.repository || !item?.model_name) return;
+          const model = { key: item.model_key, id: item.repository, name: item.model_name, size: 'размер указан провайдером', powerful: true, custom: true };
+          models[model.key] = model;
+          saved.push(model);
+        });
+        if (saved.length) localStorage.setItem('rage-custom-models', JSON.stringify(saved.slice(0, 30)));
+        renderModelOptions();
+        updateModelDescription();
+      } catch (error) {
+        console.warn('Не удалось загрузить модели из Supabase:', error);
+      }
+    }
+
     const cloudDialog = document.querySelector('#cloudDialog');
     document.querySelector('#cloudModels').addEventListener('click', () => cloudDialog.showModal());
     document.querySelector('#closeCloudDialog').addEventListener('click', () => cloudDialog.close());
@@ -893,7 +973,7 @@
       document.querySelector('#customModelName').focus();
     }
 
-    function saveCustomModel(event) {
+    async function saveCustomModel(event) {
       event.preventDefault();
       if (!canManageModels()) {
         setStatus('Добавлять модели может только администратор или КП.', true);
@@ -906,17 +986,31 @@
         setStatus('Нужен корректный ID модели в формате автор/модель.', true);
         return;
       }
-      const base = name.trim().toLowerCase().replace(/[^a-z0-9а-яё]+/gi, '-').replace(/^-+|-+$/g, '').slice(0, 34) || 'model';
-      const key = `custom-${base}-${Date.now().toString(36).slice(-6)}`.replace(/[^a-z0-9-]/g, '').slice(0, 48);
-      const model = { key, id: repository.trim(), name: name.trim().slice(0, 80), size: 'размер указан провайдером', powerful: true, custom: true };
-      models[key] = model;
+      let model;
+      try {
+        const result = await callBackend('rage_add_model', {
+          p_session_token: accessRole === 'kp' ? getKpSessionToken() : '',
+          p_admin_password: accessRole === 'admin' ? getAdminPassword() : '',
+          p_name: name,
+          p_repository: repository
+        });
+        if (!result?.ok) {
+          setStatus(result?.message || 'Не удалось добавить модель.', true);
+          return;
+        }
+        model = { key: result.key, id: result.id, name: result.name, size: 'размер указан провайдером', powerful: true, custom: true };
+      } catch (error) {
+        setStatus(`Сервер моделей недоступен: ${String(error?.message || error)}`, true);
+        return;
+      }
+      models[model.key] = model;
       const saved = (() => { try { return JSON.parse(localStorage.getItem('rage-custom-models') || '[]'); } catch { return []; } })();
       saved.unshift(model);
       localStorage.setItem('rage-custom-models', JSON.stringify(saved.slice(0, 30)));
       experienceMode = 'pro';
       experienceModeSelect.value = 'pro';
       localStorage.setItem('rage-experience-mode', experienceMode);
-      selectedModelId = key;
+      selectedModelId = model.key;
       renderModelOptions();
       localStorage.setItem('rage-model-id', selectedModelId);
       updateModelDescription();
@@ -1223,6 +1317,7 @@
       }
     }
     updateModelDescription();
+    syncCloudModels();
 
     let installPrompt = null;
     const installButton = document.querySelector('#installApp');
@@ -1245,7 +1340,7 @@
       setStatus('Rage установлен как приложение.');
     });
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./service-worker-v8.js').catch(error => console.warn('Не удалось включить офлайн-оболочку Rage:', error));
+      navigator.serviceWorker.register('./service-worker-v9.js').catch(error => console.warn('Не удалось включить офлайн-оболочку Rage:', error));
     }
 
     async function getGenerator() {
