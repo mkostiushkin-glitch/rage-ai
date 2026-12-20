@@ -119,8 +119,7 @@
       mnnPocket: { id: 'onnx-community/MNN-Pocket-0.3B-ONNX', name: 'MNN Pocket 0.3B', size: 'около 300 МБ', powerful: false },
       functionGemma: { id: 'onnx-community/functiongemma-270m-it-ONNX', name: 'FunctionGemma 270M', size: 'около 300 МБ', powerful: false, note: 'Лучше подходит для структурированных команд и вызова функций.' },
       falconTiny: { id: 'onnx-community/Falcon-H1-Tiny-90M-Instruct-ONNX', name: 'Falcon H1 Tiny 90M', size: 'около 100 МБ', powerful: false },
-      lfmTool: { id: 'onnx-community/LFM2-1.2B-Tool-ONNX', name: 'LFM2 Tool 1.2B', size: 'около 1,2 ГБ', powerful: true, note: 'Экспериментальная модель с поддержкой инструментов.' },
-      supra50: { id: 'onnx-community/Supra-50M-Instruct-ONNX', name: 'Supra Instruct 50M', size: 'около 60 МБ', powerful: false }
+      lfmTool: { id: 'onnx-community/LFM2-1.2B-Tool-ONNX', name: 'LFM2 Tool 1.2B', size: 'около 1,2 ГБ', powerful: true, note: 'Экспериментальная модель с поддержкой инструментов.' }
     };
     function loadCustomModels() {
       try {
@@ -136,7 +135,7 @@
     loadCustomModels();
     const beginnerModelIds = ['qwen05', 'qwenchat05', 'qwen06', 'smol135', 'gemma270'];
     const modelGroups = [
-      { label: 'Для телефона и слабого ПК', ids: ['qwen05','qwenchat05','qwen06','smol135','smolClassic','gemma270','lfm25','lfm700','supra','apertus05','granite350','qwen2','qwen15old','mnnPocket','falconTiny','supra50'] },
+      { label: 'Для телефона и слабого ПК', ids: ['qwen05','qwenchat05','qwen06','smol135','smolClassic','gemma270','lfm25','lfm700','supra','apertus05','granite350','qwen2','qwen15old','mnnPocket','falconTiny'] },
       { label: 'Для программирования', ids: ['qwen05','qwen15','deepseekcoder','deepcoder15','qwen3','lfmTool'] },
       { label: 'Чат и помощь по делу', ids: ['llama1','qwenchat15','falcon1','gemma1','lfm12','qwen17','llama3','exaone24','phi35','phi4','qwen4','lfm3','lfm26','apertus15','apertus4','granite1'] },
       { label: 'Математика и рассуждение', ids: ['deepseek15','qwenmath','zr1'] },
@@ -145,7 +144,7 @@
     const modelPurposes = {
       qwen05:'код, лёгкая', qwenchat05:'общение, лёгкая', qwen06:'универсальная, лёгкая', smol135:'короткие вопросы', gemma270:'общение, компактная',
       smolClassic:'короткие вопросы', falconTiny:'самая маленькая', lfm25:'чат, компактная', lfm700:'чат', supra:'эксперименты, английский', apertus05:'многоязычная, лёгкая',
-      granite350:'короткие задачи', qwen2:'общение', qwen15old:'общение', mnnPocket:'для телефона', supra50:'очень лёгкая', qwen15:'код', deepseekcoder:'код',
+      granite350:'короткие задачи', qwen2:'общение', qwen15old:'общение', mnnPocket:'для телефона', qwen15:'код', deepseekcoder:'код',
       deepcoder15:'код и рассуждение', qwen3:'код Windows', lfmTool:'команды и инструменты', llama1:'чат', falcon1:'чат', gemma1:'универсальная', lfm12:'чат',
       qwen17:'универсальная', llama3:'чат', exaone24:'чат', phi35:'код и чат', phi4:'код и чат', qwen4:'универсальная', lfm3:'чат и код', lfm26:'универсальная',
       apertus15:'многоязычная', apertus4:'многоязычная', granite1:'деловые задачи', deepseek15:'рассуждение', qwenmath:'математика', zr1:'рассуждение', functionGemma:'структурированные команды'
@@ -1340,7 +1339,7 @@
       setStatus('Rage установлен как приложение.');
     });
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./service-worker-v9.js').catch(error => console.warn('Не удалось включить офлайн-оболочку Rage:', error));
+      navigator.serviceWorker.register('./service-worker-v10.js').catch(error => console.warn('Не удалось включить офлайн-оболочку Rage:', error));
     }
 
     async function getGenerator() {
@@ -1370,6 +1369,7 @@
                   }
                 }
               });
+              generator.ragePlainPrompt = !generator.tokenizer?.chat_template;
               return generator;
             } catch (error) {
               lastError = error;
@@ -1386,6 +1386,22 @@
         generatorModelId = undefined;
         throw error;
       }
+    }
+
+    function formatPlainPrompt(context) {
+      return context.map(item => {
+        const label = item.role === 'system' ? 'Инструкции' : item.role === 'user' ? 'Пользователь' : 'Rage';
+        return `${label}: ${item.content}`;
+      }).join('\n\n') + '\n\nRage:';
+    }
+
+    function readGeneratedText(result, input) {
+      const generated = result?.[0]?.generated_text;
+      if (typeof generated === 'string') {
+        return typeof input === 'string' && generated.startsWith(input) ? generated.slice(input.length) : generated;
+      }
+      if (Array.isArray(generated)) return generated.at(-1)?.content || '';
+      return generated?.content || '';
     }
 
     function resetChat() {
@@ -1581,7 +1597,8 @@
             draftMessage.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
           }
         });
-        const result = await generator(context, {
+        const generationInput = generator.ragePlainPrompt ? formatPlainPrompt(context) : context;
+        const result = await generator(generationInput, {
           max_new_tokens: 192,
           do_sample: false,
           temperature: 0.2,
@@ -1591,7 +1608,7 @@
           no_repeat_ngram_size: 3,
           streamer
         });
-        const rawAnswer = result[0].generated_text.at(-1).content;
+        const rawAnswer = readGeneratedText(result, generationInput);
         const answer = cleanAnswer(rawAnswer, text);
         draftMessage.remove();
         draftMessage = null;
