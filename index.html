@@ -485,6 +485,19 @@
         .trim();
     }
 
+    function isDegenerateAnswer(text) {
+      const compact = String(text || '').replace(/\s/g, '');
+      if (compact.length < 24) return false;
+      const punctuation = [...compact].filter(char => /[^\p{L}\p{N}_]/u.test(char)).length;
+      const unique = new Set(compact).size;
+      return /(.)\1{7,}/u.test(compact) || (punctuation / compact.length > 0.82 && unique <= 8);
+    }
+
+    function cleanAnswer(text, userText) {
+      const cleaned = enforceReplyLanguage(hideThinking(text), userText);
+      return isDegenerateAnswer(cleaned) ? '' : cleaned;
+    }
+
     function enforceReplyLanguage(text, userText) {
       const withoutForeignGreeting = text.replace(/^\s*(?:d['’]accord|bonjour|sure|of course|certainly|hello there|claro|natürlich)\s*[!,.:;-]*\s*/i, '');
       const prose = withoutForeignGreeting.replace(/```[\s\S]*?(?:```|$)/g, '');
@@ -824,26 +837,39 @@
 
     async function getGenerator() {
       const model = models[selectedModelId];
-      if (model.powerful && !navigator.gpu) {
-        throw new Error('Эта модель требует современный браузер и видеокарту с WebGPU. Выбери Qwen Coder 0.5B.');
-      }
       if (!generatorPromise || generatorModelId !== selectedModelId) {
         generatorModelId = selectedModelId;
-        setStatus(`Первый запуск: загружаю ${model.name} (${model.size}). Оставь страницу открытой.`);
-        generatorPromise = pipeline('text-generation', model.id, {
-          dtype: 'q4f16',
-          device: model.powerful || navigator.gpu ? 'webgpu' : 'wasm',
-          progress_callback: info => {
-            if (info.status === 'progress') {
-              const file = (info.file || 'файл модели').split('/').pop();
-              const percent = Number.isFinite(info.progress) ? `: ${Math.round(info.progress)}%` : '';
-              setStatus(`Загружаю ${file}${percent}. Не закрывай страницу.`);
-            } else if (info.status === 'initiate') {
-              const file = (info.file || 'файлы модели').split('/').pop();
-              setStatus(`Подключаюсь и загружаю ${file}…`);
+        generatorPromise = (async () => {
+          // WASM is the stable baseline: some browsers expose navigator.gpu but
+          // still fail while allocating the large WebGPU buffers used by LLMs.
+          const attempts = [{ device: 'wasm', dtype: 'q4', label: 'WASM' }];
+          if (navigator.gpu) attempts.push({ device: 'webgpu', dtype: 'q4f16', label: 'WebGPU' });
+          let lastError;
+          for (const attempt of attempts) {
+            try {
+              setStatus(`Первый запуск: загружаю ${model.name} (${model.size}) через ${attempt.label}. Оставь страницу открытой.`);
+              const generator = await pipeline('text-generation', model.id, {
+                dtype: attempt.dtype,
+                device: attempt.device,
+                progress_callback: info => {
+                  if (info.status === 'progress') {
+                    const file = (info.file || 'файл модели').split('/').pop();
+                    const percent = Number.isFinite(info.progress) ? `: ${Math.round(info.progress)}%` : '';
+                    setStatus(`Загружаю ${file}${percent} через ${attempt.label}. Не закрывай страницу.`);
+                  } else if (info.status === 'initiate') {
+                    const file = (info.file || 'файлы модели').split('/').pop();
+                    setStatus(`Подключаюсь и загружаю ${file} через ${attempt.label}…`);
+                  }
+                }
+              });
+              return generator;
+            } catch (error) {
+              lastError = error;
+              console.warn(`Не удалось запустить ${model.name} через ${attempt.label}; пробую следующий режим.`, error);
             }
           }
-        });
+          throw lastError;
+        })();
       }
       try {
         return await generatorPromise;
@@ -982,28 +1008,29 @@
           skip_special_tokens: true,
           callback_function: part => {
             streamedText += part;
-            const safeText = enforceReplyLanguage(hideThinking(streamedText), text);
-            draftMessage.textContent = safeText.includes('смешала языки или символы') ? 'Проверяю язык ответа…' : (safeText || 'Модель пишет ответ…');
+            const safeText = cleanAnswer(streamedText, text);
+            draftMessage.textContent = safeText ? safeText : 'Проверяю ответ модели…';
             draftMessage.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
           }
         });
         const result = await generator(context, {
-          max_new_tokens: 256,
+          max_new_tokens: 192,
           do_sample: false,
           temperature: 0.2,
           top_p: 0.8,
           top_k: 20,
-          repetition_penalty: 1.08,
+          repetition_penalty: 1.15,
+          no_repeat_ngram_size: 3,
           streamer
         });
         const rawAnswer = result[0].generated_text.at(-1).content;
-        const answer = enforceReplyLanguage(hideThinking(rawAnswer), text);
+        const answer = cleanAnswer(rawAnswer, text);
         draftMessage.remove();
         draftMessage = null;
         messages.push({ role: 'assistant', content: answer });
         const emptyAnswer = selectedModelId === 'deepseek15'
           ? 'DeepSeek R1 1.5B не дошла до обычного ответа. Для программирования выбери Qwen Coder 3B или Phi 4 Mini.'
-          : 'Не получилось получить ответ. Попробуй задать вопрос короче или выбрать другую модель.';
+          : 'Модель выдала некорректный или пустой ответ. Попробуй повторить запрос или выбрать другую модель.';
         const visibleAnswer = answer || emptyAnswer;
         addMessage('system', visibleAnswer);
         activeChatItems.push({ role: 'assistant', text: visibleAnswer, files: [] });
