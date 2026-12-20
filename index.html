@@ -1245,7 +1245,7 @@
       setStatus('Rage установлен как приложение.');
     });
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./service-worker-v7.js').catch(error => console.warn('Не удалось включить офлайн-оболочку Rage:', error));
+      navigator.serviceWorker.register('./service-worker-v8.js').catch(error => console.warn('Не удалось включить офлайн-оболочку Rage:', error));
     }
 
     async function getGenerator() {
