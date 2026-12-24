@@ -1,13 +1,14 @@
 import express from 'express';
-import { pipeline, TextStreamer, InterruptableStoppingCriteria, env } from '@huggingface/transformers';
-import { createWorker } from 'tesseract.js';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { models } from './model-catalog.js';
+import { compactIds, generateCompact } from './compact-engine.mjs';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
-env.cacheDir = process.env.RAGE_MODEL_CACHE || path.join(root, '.model-cache');
+const cache = process.env.RAGE_MODEL_CACHE || path.join(root, '.model-cache');
+const memoryLimit = process.constrainedMemory?.() || 0;
+const compactOnly = Boolean(memoryLimit && memoryLimit < 768 * 1024 ** 2);
 const catalog = new Map(Object.values(models).map(model => [model.id, model]));
 let generator;
 let loadedId;
@@ -36,20 +37,21 @@ function plainPrompt(messages) {
   }).join('\n\n') + '\n\nRage:';
 }
 
+app.get('/api/capabilities', (_req, res) => res.json({ compactOnly, compactIds }));
+
 app.post('/api/chat', express.json({ limit: '512kb' }), async (req, res) => {
   const { model, messages } = req.body || {};
   if (typeof model !== 'string' || !Array.isArray(messages) || !messages.length || messages.length > 12 ||
       messages.some(m => !m || !['system', 'user', 'assistant'].includes(m.role) || typeof m.content !== 'string')) {
     return res.status(400).type('text').send('Некорректный запрос.');
   }
-  const memoryLimit = process.constrainedMemory?.() || 0;
-  if (memoryLimit && memoryLimit < 768 * 1024 ** 2) {
-    return res.status(503).type('text').send('На сервере недостаточно памяти для загрузки модели. Нужен сервер с большим объёмом памяти.');
-  }
+  if (compactOnly && !compactIds.includes(model))
+    return res.status(503).type('text').send('На бесплатном сервере доступны только компактные модели. Выбери SmolLM2 135M, SmolLM 135M или Falcon H1 Tiny 90M.');
   if (generating) return res.status(429).type('text').send('Сервер отвечает другому пользователю. Повтори запрос чуть позже.');
   generating = true;
-  const stopping = new InterruptableStoppingCriteria();
-  res.on('close', () => stopping.interrupt());
+  const abort = new AbortController();
+  let stopping;
+  res.on('close', () => { abort.abort(); stopping?.interrupt(); });
   let lastProgressAt = 0;
   let heartbeat;
   try {
@@ -62,6 +64,15 @@ app.post('/api/chat', express.json({ limit: '512kb' }), async (req, res) => {
       if (!res.destroyed) res.write(JSON.stringify({ type, text }) + '\n');
     };
     heartbeat = setInterval(() => send('ping'), 10000);
+    if (compactOnly) {
+      send('progress', `Сервер загружает ${selected.name}…`);
+      await generateCompact(model, messages, cache, percent => send('progress', `Сервер загружает ${selected.name} · ${percent}%`), part => send('part', part), abort.signal);
+      if (!abort.signal.aborted) { send('done'); res.end(); }
+      return;
+    }
+    const { pipeline, TextStreamer, InterruptableStoppingCriteria, env } = await import('@huggingface/transformers');
+    env.cacheDir = cache;
+    stopping = new InterruptableStoppingCriteria();
     if (!generator || loadedId !== model) {
       if (generator) await generator.dispose?.();
       generator = undefined;
@@ -107,7 +118,10 @@ app.post('/api/ocr', express.raw({ type: ['image/png', 'image/jpeg', 'image/webp
   if (recognizing) return res.status(429).type('text').send('Распознавание занято. Повтори позже.');
   recognizing = true;
   try {
-    if (!ocrWorker) ocrWorker = await createWorker('rus+eng');
+    if (!ocrWorker) {
+      const { createWorker } = await import('tesseract.js');
+      ocrWorker = await createWorker('rus+eng');
+    }
     const result = await ocrWorker.recognize(req.body);
     res.json({ text: result.data.text });
   } catch (error) { res.status(503).type('text').send(String(error?.message || error)); }

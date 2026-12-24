@@ -114,6 +114,7 @@
     const modelFoot = document.querySelector('#modelFoot');
     const savedModel = localStorage.getItem('rage-model-id');
     let selectedModelId = Object.hasOwn(models, savedModel) ? savedModel : 'qwen05';
+    let availableModelIds = null;
     let experienceMode = localStorage.getItem('rage-experience-mode') || (savedModel && !beginnerModelIds.includes(savedModel) ? 'pro' : 'beginner');
     if (!['beginner', 'pro'].includes(experienceMode)) experienceMode = 'beginner';
     experienceModeSelect.value = experienceMode;
@@ -134,26 +135,35 @@
           const searchText = `${models[id].name} ${models[id].id} ${modelPurposes[id] || ''}`.toLowerCase();
           if (query && !searchText.includes(query)) continue;
           seen.add(id);
-          visibleIds.push(id);
+          const available = !availableModelIds || availableModelIds.has(models[id].id);
+          if (available) visibleIds.push(id);
           const option = document.createElement('option');
           option.value = id;
-          option.textContent = `${models[id].name} · ${modelPurposes[id] || 'общая'}`;
+          option.disabled = !available;
+          option.textContent = `${models[id].name} · ${available ? (modelPurposes[id] || 'общая') : 'нужно больше памяти'}`;
           optgroup.append(option);
         }
         if (optgroup.children.length) modelSelect.append(optgroup);
       }
       if (!visibleIds.length) {
         const option = document.createElement('option');
-        option.textContent = 'Модели не найдены';
+        option.textContent = seen.size ? 'Нет доступных моделей по запросу' : 'Модели не найдены';
         option.disabled = true;
         modelSelect.append(option);
         return;
       }
-      if (!seen.has(selectedModelId)) selectedModelId = visibleIds[0];
+      if (!visibleIds.includes(selectedModelId)) selectedModelId = visibleIds[0];
       modelSelect.value = selectedModelId;
     }
     renderModelOptions();
     modelSearch.addEventListener('input', renderModelOptions);
+    fetch('./api/capabilities').then(r => r.ok ? r.json() : null).then(info => {
+      if (!info?.compactOnly || !Array.isArray(info.compactIds)) return;
+      availableModelIds = new Set(info.compactIds);
+      if (!availableModelIds.has(models[selectedModelId].id)) selectedModelId = 'smol135';
+      renderModelOptions();
+      updateModelDescription();
+    }).catch(() => {});
     const form = document.querySelector('#chatForm');
     const promptBox = document.querySelector('#prompt');
     const conversation = document.querySelector('#conversation');
