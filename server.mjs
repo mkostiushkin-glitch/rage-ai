@@ -1,5 +1,5 @@
 import express from 'express';
-import { pipeline, TextStreamer, env } from '@huggingface/transformers';
+import { pipeline, TextStreamer, InterruptableStoppingCriteria, env } from '@huggingface/transformers';
 import { createWorker } from 'tesseract.js';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -44,6 +44,9 @@ app.post('/api/chat', express.json({ limit: '512kb' }), async (req, res) => {
   }
   if (generating) return res.status(429).type('text').send('Сервер отвечает другому пользователю. Повтори запрос чуть позже.');
   generating = true;
+  const stopping = new InterruptableStoppingCriteria();
+  res.on('close', () => stopping.interrupt());
+  let lastProgressAt = 0;
   try {
     const selected = await findModel(model);
     if (!selected) return res.status(404).type('text').send('Модель отсутствует в каталоге.');
@@ -61,20 +64,29 @@ app.post('/api/chat', express.json({ limit: '512kb' }), async (req, res) => {
       generator = await pipeline('text-generation', model, {
         device: process.env.RAGE_DEVICE || 'cpu',
         dtype: process.env.RAGE_DTYPE || 'q4',
+        session_options: {
+          intraOpNumThreads: 1,
+          interOpNumThreads: 1,
+          enableCpuMemArena: false,
+          enableMemPattern: false,
+          graphOptimizationLevel: 'basic'
+        },
         progress_callback: info => {
-          if (info.status === 'progress' && Number.isFinite(info.progress)) {
+          if (info.status === 'progress' && Number.isFinite(info.progress) && Date.now() - lastProgressAt > 1000) {
+            lastProgressAt = Date.now();
             send('progress', `Сервер загружает ${selected.name} · ${Math.round(info.progress)}%`);
           }
         }
       });
       loadedId = model;
     }
+    if (stopping.interrupted) return;
     const input = generator.tokenizer?.chat_template ? messages : plainPrompt(messages);
     const streamer = new TextStreamer(generator.tokenizer, {
       skip_prompt: true, skip_special_tokens: true,
       callback_function: part => send('part', part)
     });
-    await generator(input, { max_new_tokens: 192, do_sample: false, repetition_penalty: 1.15, no_repeat_ngram_size: 3, streamer });
+    await generator(input, { max_new_tokens: 96, do_sample: false, repetition_penalty: 1.15, no_repeat_ngram_size: 3, stopping_criteria: stopping, streamer });
     send('done');
     res.end();
   } catch (error) {
