@@ -47,7 +47,7 @@
       <section class="content">
         <div class="hero" id="hero"><div class="eyebrow"><b>✳</b> Твой напарник в коде</div><h1>Привет, я <span>Rage.</span><br>Что будем собирать?</h1><p>Разберём ошибку, объясним незнакомый код или начнём проект с нуля.</p></div>
         <div class="conversation" id="conversation" aria-live="polite"></div>
-        <div class="notice show" id="notice" role="status">Модель работает в браузере. Rage читает только файлы, которые ты сам выберешь; они не загружаются на сервер. Для изображений доступно распознавание текста.</div>
+        <div class="notice show" id="notice" role="status">Модели работают на сервере Rage. Текст запросов и выбранные файлы отправляются на сервер для обработки.</div>
         <form class="composer" id="chatForm"><textarea id="prompt" aria-label="Сообщение Rage" placeholder="Опиши задачу или вставь фрагмент кода…"></textarea><div class="attachments" id="attachments"></div><input class="file-input" id="fileInput" type="file" multiple accept="image/*,.txt,.md,.json,.js,.ts,.jsx,.tsx,.py,.html,.css,.xml,.csv,.log,.yaml,.yml,.sql,.java,.cs,.cpp,.c,.h,.rs,.go,.sh,.bat,.ps1"><input class="file-input" id="photoInput" type="file" accept="image/*"><div class="composer-bottom"><div class="tools"><button class="tool" type="button" id="fileBtn">📎 Файлы</button><button class="tool" type="button" id="photoBtn" title="Создать фото по описанию">🖼 Фото</button><button class="tool" type="button" id="videoBtn" title="Создать видео по описанию">🎞 Видео</button><button class="tool" type="button" id="audioBtn" title="Создать аудио по описанию">🔊 Аудио</button><button class="tool" type="button" id="codeBtn">&lt;/&gt; Код</button><button class="tool optional" type="button" id="clearBtn">Очистить</button></div><button class="send" id="sendBtn" type="submit">Отправить <span class="send-icon">↑</span></button></div></form>
         <div class="attach-note">Фото можно прикрепить для распознавания текста. Аудио читает ответ голосом устройства. Генераторы фото и видео требуют отдельного облачного сервиса.</div>
         <div class="suggestions" id="suggestions"><div class="suggestions-label">С чего начнём?</div><div class="cards"><button class="card" data-prompt="Объясни этот код простыми словами:\n\n"><div class="card-icon">⌘</div><div><strong>Объяснить код</strong><span>Пойми, что делает незнакомый фрагмент</span></div></button><button class="card" data-prompt="Помоги найти ошибку. Вот код и сообщение об ошибке:\n\n"><div class="card-icon">⌁</div><div><strong>Найти ошибку</strong><span>Разберёмся, почему код не работает</span></div></button><button class="card" data-prompt="Помоги написать функцию, которая "><div class="card-icon">✳</div><div><strong>Написать функцию</strong><span>Опиши задачу — начнём с решения</span></div></button><button class="card" data-prompt="Помоги создать чит-код или мод для одиночной игры. Игра и движок: "><div class="card-icon">🎮</div><div><strong>Чит-код или мод</strong><span>Для одиночной игры или своего проекта</span></div></button></div></div>
@@ -72,66 +72,14 @@
     </main>
   </div>
   <script type="module">
-    import { pipeline, TextStreamer, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2';
+    import { models as modelCatalog } from './model-catalog.js';
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-
-    // The default Transformers.js v4 asyncify WASM build does not include the
-    // GatherBlockQuantized kernel used by several small 4-bit models (including
-    // LFM2.5). Use the matching plain ONNX Runtime build before any pipeline is
-    // created so those models can run on CPU/WASM as well as on WebGPU-capable devices.
-    const ORT_WEB_VERSION = '1.31.0-dev.20260914-8d85527a0';
-    env.backends.onnx.wasm.proxy = false;
-    env.backends.onnx.wasm.wasmPaths = {
-      mjs: `https://cdn.jsdelivr.net/npm/onnxruntime-web@${ORT_WEB_VERSION}/dist/ort-wasm-simd-threaded.mjs`,
-      wasm: `https://cdn.jsdelivr.net/npm/onnxruntime-web@${ORT_WEB_VERSION}/dist/ort-wasm-simd-threaded.wasm`
-    };
 
     const SUPABASE_URL = 'https://pzjxykbwaqifhyqtnehn.supabase.co';
     const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_m84-5fc_KANORHnapldsOQ_j9VW_GeM';
     const rageSupabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
-    const models = {
-      qwen05: { id: 'onnx-community/Qwen2.5-Coder-0.5B-Instruct', name: 'Qwen2.5-Coder 0.5B', size: 'около 555 МБ', powerful: false },
-      llama1: { id: 'onnx-community/Llama-3.2-1B-Instruct-ONNX', name: 'Llama 3.2 Chat 1B', size: 'около 1,1 ГБ', powerful: true },
-      qwenchat15: { id: 'onnx-community/Qwen2.5-1.5B-Instruct', name: 'Qwen2.5 Chat 1.5B', size: 'около 1,2 ГБ', powerful: true },
-      qwenchat05: { id: 'onnx-community/Qwen2.5-0.5B-Instruct', name: 'Qwen2.5 Chat 0.5B', size: 'около 483 МБ', powerful: false },
-      qwen06: { id: 'onnx-community/Qwen3-0.6B-Instruct-ONNX', name: 'Qwen3 0.6B', size: 'около 570 МБ', powerful: false },
-      qwen15: { id: 'onnx-community/Qwen2.5-Coder-1.5B-Instruct', name: 'Qwen2.5-Coder 1.5B', size: 'около 1,3 ГБ', powerful: true },
-      deepseek15: { id: 'onnx-community/DeepSeek-R1-Distill-Qwen-1.5B-ONNX', name: 'DeepSeek R1 1.5B', size: 'около 1,4 ГБ', powerful: true, note: 'Эта маленькая R1-модель иногда смешивает языки. Для исходников Windows попробуй Qwen Coder 3B.' },
-      falcon1: { id: 'onnx-community/Falcon3-1B-Instruct', name: 'Falcon3 1B', size: 'около 1,3 ГБ', powerful: false },
-      gemma1: { id: 'onnx-community/gemma-3-1b-it-ONNX-GQA', name: 'Gemma 3 1B', size: 'около 0,8 ГБ', powerful: false, note: 'Модель Gemma распространяется по условиям Google.' },
-      lfm12: { id: 'onnx-community/LFM2-1.2B-ONNX', name: 'LFM2 1.2B', size: 'около 760 МБ', powerful: false },
-      deepseekcoder: { id: 'onnx-community/deepseek-coder-1.3b-instruct-ONNX', name: 'DeepSeek Coder 1.3B', size: 'около 850 МБ', powerful: false },
-      deepcoder15: { id: 'onnx-community/DeepCoder-1.5B-Preview-ONNX', name: 'DeepCoder 1.5B preview', size: 'около 1,4 ГБ', powerful: true },
-      qwen3: { id: 'onnx-community/Qwen2.5-Coder-3B-Instruct', name: 'Qwen2.5-Coder 3B · исходники EXE', size: 'около 2,4 ГБ', powerful: true, note: 'Из доступных локальных вариантов это основной выбор для кода Windows-программ.' },
-      qwenmath: { id: 'onnx-community/Qwen2.5-Math-1.5B-Instruct', name: 'Qwen2.5 Math 1.5B', size: 'около 1,2 ГБ', powerful: true },
-      qwen17: { id: 'onnx-community/Qwen3-1.7B-ONNX', name: 'Qwen3 1.7B', size: 'около 1,4 ГБ', powerful: true },
-      llama3: { id: 'onnx-community/Llama-3.2-3B-Instruct-ONNX', name: 'Llama 3.2 Chat 3B', size: 'около 2,1 ГБ', powerful: true },
-      exaone24: { id: 'onnx-community/EXAONE-3.5-2.4B-Instruct', name: 'EXAONE 3.5 2.4B', size: 'около 1,7 ГБ', powerful: true },
-      phi35: { id: 'onnx-community/Phi-3.5-mini-instruct-onnx-web', name: 'Phi 3.5 Mini 3.8B', size: 'около 2,3 ГБ', powerful: true },
-      phi4: { id: 'onnx-community/Phi-4-mini-instruct-ONNX-GQA', name: 'Phi 4 Mini 3.8B', size: 'около 1,6 ГБ', powerful: true },
-      qwen4: { id: 'onnx-community/Qwen3-4B-ONNX', name: 'Qwen3 4B', size: 'около 2,2 ГБ', powerful: true },
-      smol135: { id: 'onnx-community/SmolLM2-135M-Instruct-ONNX-MHA', name: 'SmolLM2 135M', size: 'около 160 МБ', powerful: false },
-      smolClassic: { id: 'onnx-community/SmolLM-135M-Instruct-ONNX', name: 'SmolLM 135M', size: 'около 160 МБ', powerful: false },
-      gemma270: { id: 'onnx-community/gemma-3-270m-it-ONNX', name: 'Gemma 3 270M', size: 'около 300 МБ', powerful: false },
-      lfm25: { id: 'onnx-community/LFM2.5-350M-ONNX', name: 'LFM2.5 350M', size: 'около 350 МБ', powerful: false },
-      lfm3: { id: 'onnx-community/LFM3-1.7B-ONNX', name: 'LFM3 1.7B', size: 'около 1,4 ГБ', powerful: true },
-      lfm700: { id: 'onnx-community/LFM2-700M-ONNX', name: 'LFM2 700M', size: 'около 700 МБ', powerful: false },
-      lfm26: { id: 'onnx-community/LFM2-2.6B-ONNX', name: 'LFM2 2.6B', size: 'около 2,1 ГБ', powerful: true },
-      supra: { id: 'onnx-community/Supra2.5-Ultra-ONNX', name: 'Supra2.5 Ultra 149M', size: 'около 150 МБ', powerful: false, note: 'Экспериментальная базовая модель на английском, не настроена для обычного чата.' },
-      apertus05: { id: 'onnx-community/Apertus-v1.1-0.5B-Instruct-QAD-INT4-ONNX', name: 'Apertus 0.5B', size: 'около 500 МБ', powerful: false },
-      apertus15: { id: 'onnx-community/Apertus-v1.1-1.5B-Instruct-QAD-INT4-ONNX', name: 'Apertus 1.5B', size: 'около 1,5 ГБ', powerful: true },
-      apertus4: { id: 'onnx-community/Apertus-v1.1-4B-Instruct-QAD-INT4-ONNX', name: 'Apertus 4B', size: 'около 4 ГБ', powerful: true },
-      granite350: { id: 'onnx-community/granite-4.0-350m-ONNX-web', name: 'Granite 4.0 350M', size: 'около 350 МБ', powerful: false },
-      granite1: { id: 'onnx-community/granite-4.0-1b-ONNX-web', name: 'Granite 4.0 1B', size: 'около 1 ГБ', powerful: true },
-      zr1: { id: 'onnx-community/ZR1-1.5B-ONNX', name: 'ZR1 1.5B', size: 'около 1,5 ГБ', powerful: true },
-      qwen2: { id: 'onnx-community/Qwen2-0.5B-Instruct-ONNX', name: 'Qwen2 0.5B', size: 'около 500 МБ', powerful: false },
-      qwen15old: { id: 'onnx-community/Qwen1.5-0.5B-Chat-ONNX', name: 'Qwen1.5 Chat 0.5B', size: 'около 500 МБ', powerful: false },
-      mnnPocket: { id: 'onnx-community/MNN-Pocket-0.3B-ONNX', name: 'MNN Pocket 0.3B', size: 'около 300 МБ', powerful: false },
-      functionGemma: { id: 'onnx-community/functiongemma-270m-it-ONNX', name: 'FunctionGemma 270M', size: 'около 300 МБ', powerful: false, note: 'Лучше подходит для структурированных команд и вызова функций.' },
-      falconTiny: { id: 'onnx-community/Falcon-H1-Tiny-90M-Instruct-ONNX', name: 'Falcon H1 Tiny 90M', size: 'около 100 МБ', powerful: false },
-      lfmTool: { id: 'onnx-community/LFM2-1.2B-Tool-ONNX', name: 'LFM2 Tool 1.2B', size: 'около 1,2 ГБ', powerful: true, note: 'Экспериментальная модель с поддержкой инструментов.' }
-    };
+    const models = Object.fromEntries(Object.entries(modelCatalog).map(([key, model]) => [key, { ...model }]));
     function loadCustomModels() {
       try {
         const saved = JSON.parse(localStorage.getItem('rage-custom-models') || '[]');
@@ -219,9 +167,6 @@
     const modelDot = document.querySelector('#modelDot');
     const fileInput = document.querySelector('#fileInput');
     const attachmentsView = document.querySelector('#attachments');
-    let generatorPromise;
-    let generatorModelId;
-    let ocrWorkerPromise;
     let selectedFiles = [];
     let previewUrls = [];
     let projectDirectoryHandle = null;
@@ -829,28 +774,9 @@
         selectedFiles.push({ file, url });
       }
       renderAttachments();
-      if (selectedFiles.length) setStatus(`Прикреплено файлов: ${selectedFiles.length}. Rage прочитает их локально после отправки.`);
+      if (selectedFiles.length) setStatus(`Прикреплено файлов: ${selectedFiles.length}. Выбранные файлы будут обработаны при отправке запроса.`);
     }
 
-    async function getOcrWorker() {
-      if (!ocrWorkerPromise) {
-        ocrWorkerPromise = (async () => {
-          const { createWorker } = await import('https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/+esm');
-          return createWorker('rus+eng', 1, {
-            langPath: 'https://tessdata.projectnaptha.com/4.0.0',
-            logger: info => {
-              if (info.status === 'recognizing text') setStatus(`Читаю текст на изображении… ${Math.round((info.progress || 0) * 100)}%`);
-            }
-          });
-        })();
-      }
-      try {
-        return await ocrWorkerPromise;
-      } catch (error) {
-        ocrWorkerPromise = undefined;
-        throw error;
-      }
-    }
 
     async function readSelectedFiles(files) {
       const parts = [];
@@ -859,9 +785,10 @@
         const file = item.file;
         if (file.type.startsWith('image/')) {
           try {
-            const worker = await getOcrWorker();
-            const result = await worker.recognize(file);
-            const recognized = (result.data.text || '').trim().slice(0, 12000);
+            const response = await fetch('./api/ocr', { method: 'POST', headers: { 'Content-Type': file.type }, body: file });
+            if (!response.ok) throw new Error(await response.text());
+            const result = await response.json();
+            const recognized = (result.text || '').trim().slice(0, 12000);
             parts.push(recognized
               ? `[Текст, распознанный на изображении «${file.name}»:\n${recognized}]`
               : `[Изображение «${file.name}» прикреплено, но текст на нём не распознался. Модель не видит само изображение.]`);
@@ -977,7 +904,7 @@
     function updateModelDescription() {
       const model = models[selectedModelId];
       const audience = beginnerModelIds.includes(selectedModelId) ? 'Компактный вариант для телефона и начала работы; качество и скорость зависят от устройства.' : 'В режиме «Профи». Чем крупнее модель, тем дольше загрузка и выше требования к памяти.';
-      modelFoot.textContent = `${model.name} · бесплатно и локально · первая загрузка ${model.size}. ${model.powerful ? 'Нужен компьютер с WebGPU; на телефоне эта модель может не запуститься.' : audience} ${model.note || ''} Rage пишет исходный код, но не запускает и не собирает EXE.`;
+      modelFoot.textContent = `${model.name} · модель запускается на сервере Rage. ${model.note || ''}`;
     }
 
     experienceModeSelect.addEventListener('change', () => {
@@ -989,8 +916,6 @@
       localStorage.setItem('rage-experience-mode', experienceMode);
       renderModelOptions();
       localStorage.setItem('rage-model-id', selectedModelId);
-      generatorPromise = undefined;
-      generatorModelId = undefined;
       updateModelDescription();
       setStatus(experienceMode === 'beginner' ? 'Режим «Новичку»: показаны 5 лёгких моделей для телефона и небольших задач.' : 'Режим «Профи»: показан полный каталог моделей. Проверь размер и требования до выбора.');
     });
@@ -1002,8 +927,6 @@
       }
       selectedModelId = modelSelect.value;
       localStorage.setItem('rage-model-id', selectedModelId);
-      generatorPromise = undefined;
-      generatorModelId = undefined;
       updateModelDescription();
       const model = models[selectedModelId];
       setStatus(`Выбрана ${model.name}. Первая загрузка — ${model.size}; более крупная модель требует больше памяти.`);
@@ -1422,69 +1345,45 @@
       setStatus('Rage установлен как приложение.');
     });
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./service-worker-v11.js').catch(error => console.warn('Не удалось включить офлайн-оболочку Rage:', error));
+      navigator.serviceWorker.register('./service-worker-v13.js').catch(error => console.warn('Не удалось включить офлайн-оболочку Rage:', error));
     }
 
-    async function getGenerator() {
-      const model = models[selectedModelId];
-      if (!generatorPromise || generatorModelId !== selectedModelId) {
-        generatorModelId = selectedModelId;
-        generatorPromise = (async () => {
-          // WASM is the stable baseline: some browsers expose navigator.gpu but
-          // still fail while allocating the large WebGPU buffers used by LLMs.
-          const attempts = [{ device: 'wasm', dtype: 'q4', label: 'WASM' }];
-          if (navigator.gpu) attempts.push({ device: 'webgpu', dtype: 'q4f16', label: 'WebGPU' });
-          let lastError;
-          for (const attempt of attempts) {
-            try {
-              setStatus(`Первый запуск: загружаю ${model.name} (${model.size}) через ${attempt.label}. Оставь страницу открытой.`);
-              const generator = await pipeline('text-generation', model.id, {
-                dtype: attempt.dtype,
-                device: attempt.device,
-                progress_callback: info => {
-                  if (info.status === 'progress') {
-                    const file = (info.file || 'файл модели').split('/').pop();
-                    const percent = Number.isFinite(info.progress) ? `: ${Math.round(info.progress)}%` : '';
-                    setStatus(`Загружаю ${file}${percent} через ${attempt.label}. Не закрывай страницу.`);
-                  } else if (info.status === 'initiate') {
-                    const file = (info.file || 'файлы модели').split('/').pop();
-                    setStatus(`Подключаюсь и загружаю ${file} через ${attempt.label}…`);
-                  }
-                }
-              });
-              generator.ragePlainPrompt = !generator.tokenizer?.chat_template;
-              return generator;
-            } catch (error) {
-              lastError = error;
-              console.warn(`Не удалось запустить ${model.name} через ${attempt.label}; пробую следующий режим.`, error);
-            }
-          }
-          throw lastError;
-        })();
+    async function generateFromApi(context, onPart) {
+      const response = await fetch('./api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: models[selectedModelId].id, messages: context })
+      });
+      if (!response.ok) {
+        const detail = await response.text();
+        throw new Error(detail || `API: ${response.status}`);
+      }
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      let answer = '';
+      let finished = false;
+      function consume(line) {
+        if (!line.trim()) return;
+        const event = JSON.parse(line);
+        if (event.type === 'progress') setStatus(event.text);
+        if (event.type === 'part') { answer += event.text; onPart(event.text); }
+        if (event.type === 'error') throw new Error(event.text);
+        if (event.type === 'done') finished = true;
       }
       try {
-        return await generatorPromise;
-      } catch (error) {
-        generatorPromise = undefined;
-        generatorModelId = undefined;
-        throw error;
-      }
-    }
-
-    function formatPlainPrompt(context) {
-      return context.map(item => {
-        const label = item.role === 'system' ? 'Инструкции' : item.role === 'user' ? 'Пользователь' : 'Rage';
-        return `${label}: ${item.content}`;
-      }).join('\n\n') + '\n\nRage:';
-    }
-
-    function readGeneratedText(result, input) {
-      const generated = result?.[0]?.generated_text;
-      if (typeof generated === 'string') {
-        return typeof input === 'string' && generated.startsWith(input) ? generated.slice(input.length) : generated;
-      }
-      if (Array.isArray(generated)) return generated.at(-1)?.content || '';
-      return generated?.content || '';
+        while (true) {
+          const { value, done } = await reader.read();
+          buffer += decoder.decode(value, { stream: !done });
+          const lines = buffer.split('\n');
+          buffer = lines.pop();
+          lines.forEach(consume);
+          if (done) break;
+        }
+        if (buffer.trim()) consume(buffer);
+        if (!finished) throw new Error('Соединение с API прервано.');
+        return answer;
+      } finally { reader.releaseLock(); }
     }
 
     function resetChat() {
@@ -1672,10 +1571,9 @@
       let draftMessage = null;
 
       try {
-        setStatus(files.length ? 'Читаю выбранные файлы в браузере…' : 'Модель готовит ответ…');
+        setStatus(files.length ? 'Обрабатываю выбранные файлы…' : 'Модель готовит ответ на сервере…');
         const fileContext = await readSelectedFiles(files);
         const userContent = [text || 'Посмотри прикреплённые файлы.', fileContext].filter(Boolean).join('\n\n');
-        const generator = await getGenerator();
         messages.push({ role: 'user', content: userContent });
         const context = [messages[0], ...messages.slice(1).slice(-8)];
         if (!canProgram()) context.splice(1, 0, { role: 'system', content: guestProgrammingPolicy() });
@@ -1684,28 +1582,12 @@
         draftMessage.textContent = 'Модель пишет ответ…';
         conversation.append(draftMessage);
         let streamedText = '';
-        const streamer = new TextStreamer(generator.tokenizer, {
-          skip_prompt: true,
-          skip_special_tokens: true,
-          callback_function: part => {
-            streamedText += part;
-            const safeText = cleanAnswer(streamedText, text);
-            draftMessage.textContent = safeText ? safeText : 'Проверяю ответ модели…';
-            draftMessage.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-          }
+        const rawAnswer = await generateFromApi(context, part => {
+          streamedText += part;
+          const safeText = cleanAnswer(streamedText, text);
+          draftMessage.textContent = safeText || 'Проверяю ответ модели…';
+          draftMessage.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
         });
-        const generationInput = generator.ragePlainPrompt ? formatPlainPrompt(context) : context;
-        const result = await generator(generationInput, {
-          max_new_tokens: 192,
-          do_sample: false,
-          temperature: 0.2,
-          top_p: 0.8,
-          top_k: 20,
-          repetition_penalty: 1.15,
-          no_repeat_ngram_size: 3,
-          streamer
-        });
-        const rawAnswer = readGeneratedText(result, generationInput);
         const answer = cleanAnswer(rawAnswer, text);
         draftMessage.remove();
         draftMessage = null;
@@ -1717,7 +1599,7 @@
         addMessage('system', visibleAnswer);
         activeChatItems.push({ role: 'assistant', text: visibleAnswer, files: [] });
         saveCurrentChat();
-        setStatus('Rage готов. Модель работает локально в браузере.');
+        setStatus('Rage готов. Ответ получен от сервера.');
       } catch (error) {
         draftMessage?.remove();
         const details = String(error?.message || error || 'неизвестная ошибка').slice(0, 220);
