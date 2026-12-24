@@ -42,6 +42,10 @@ app.post('/api/chat', express.json({ limit: '512kb' }), async (req, res) => {
       messages.some(m => !m || !['system', 'user', 'assistant'].includes(m.role) || typeof m.content !== 'string')) {
     return res.status(400).type('text').send('Некорректный запрос.');
   }
+  const memoryLimit = process.constrainedMemory?.() || 0;
+  if (memoryLimit && memoryLimit < 768 * 1024 ** 2) {
+    return res.status(503).type('text').send('На сервере недостаточно памяти для загрузки модели. Нужен сервер с большим объёмом памяти.');
+  }
   if (generating) return res.status(429).type('text').send('Сервер отвечает другому пользователю. Повтори запрос чуть позже.');
   generating = true;
   const stopping = new InterruptableStoppingCriteria();
