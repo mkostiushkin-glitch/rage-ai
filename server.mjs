@@ -47,6 +47,7 @@ app.post('/api/chat', express.json({ limit: '512kb' }), async (req, res) => {
   const stopping = new InterruptableStoppingCriteria();
   res.on('close', () => stopping.interrupt());
   let lastProgressAt = 0;
+  let heartbeat;
   try {
     const selected = await findModel(model);
     if (!selected) return res.status(404).type('text').send('Модель отсутствует в каталоге.');
@@ -56,6 +57,7 @@ app.post('/api/chat', express.json({ limit: '512kb' }), async (req, res) => {
     const send = (type, text = '') => {
       if (!res.destroyed) res.write(JSON.stringify({ type, text }) + '\n');
     };
+    heartbeat = setInterval(() => send('ping'), 10000);
     if (!generator || loadedId !== model) {
       if (generator) await generator.dispose?.();
       generator = undefined;
@@ -93,7 +95,7 @@ app.post('/api/chat', express.json({ limit: '512kb' }), async (req, res) => {
     if (res.headersSent) {
       if (!res.destroyed) res.end(JSON.stringify({ type: 'error', text: String(error?.message || error) }) + '\n');
     } else res.status(503).type('text').send(String(error?.message || error));
-  } finally { generating = false; }
+  } finally { clearInterval(heartbeat); generating = false; }
 });
 
 app.post('/api/ocr', express.raw({ type: ['image/png', 'image/jpeg', 'image/webp', 'image/bmp', 'image/tiff'], limit: '10mb' }), async (req, res) => {
